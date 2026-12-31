@@ -176,7 +176,7 @@ The skill now includes a live-integration workflow and environment-specific refe
 
 The Rustudio guide maps common inspection, source editing, property, Output, and Play-mode capabilities. It explicitly requires capability discovery and connection checks before any operation. If the integration is disconnected, the skill falls back to precise manual instructions.
 
-A GitHub Actions workflow runs the repository structure audit on pushes and pull requests. This CI check does not compile Luau or certify game behaviour.
+GitHub Actions runs the Python tests on Python 3.9 and 3.11, validates repository structure, and runs `luau-lsp analyze` against the Luau examples and generated gameplay systems using Roblox type definitions. Static analysis catches code-level issues, but it does not execute Roblox Studio or certify gameplay behaviour.
 
 ## Roadmap
 
