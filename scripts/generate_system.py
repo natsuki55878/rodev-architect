@@ -328,6 +328,7 @@ if not prompt then
     prompt.HoldDuration = 0.5
     prompt.Parent = spawnPart
 end
+local activePrompt = prompt :: ProximityPrompt
 
 local function removeVehicle(player: Player)
     local vehicle = activeVehicles[player]
@@ -335,7 +336,7 @@ local function removeVehicle(player: Player)
     if vehicle then vehicle:Destroy() end
 end
 
-prompt.Triggered:Connect(function(player)
+activePrompt.Triggered:Connect(function(player)
     if activeVehicles[player] then
         removeVehicle(player)
         return
