@@ -15,6 +15,12 @@ class GenerateSystemTests(unittest.TestCase):
                 self.assertIn(info["title"], files["README.md"])
                 self.assertIn("--!strict", files["ServerScriptService/GeneratedSystem.server.lua"])
 
+    def test_tycoon_setup_documents_plot_minimum_and_cell_sizing(self):
+        readme = build_files("tycoon-purchase", "Test Tycoon")["README.md"]
+        self.assertIn("largest template's footprint plus 8 studs", readme)
+        self.assertIn("largest template footprint", readme)
+        self.assertIn("fixed-size cells", readme)
+
     def test_dry_run_does_not_write(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "test-project"
