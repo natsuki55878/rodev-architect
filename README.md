@@ -1,0 +1,130 @@
+# RoDev Architect
+
+**An open-source Codex skill for building, debugging, reviewing, and testing Roblox experiences.**
+
+RoDev Architect helps AI coding agents work like careful Roblox developers: inspect the project first, make scoped Luau changes, respect client/server boundaries, validate remotes, and verify behaviour in Roblox Studio or Rustudio when tools are available.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Roblox](https://img.shields.io/badge/Platform-Roblox-00A2FF.svg)](https://www.roblox.com/)
+[![Luau](https://img.shields.io/badge/Language-Luau-2C2D72.svg)](https://luau.org/)
+
+## Why RoDev Architect?
+
+Roblox projects are more than scripts. A good implementation must account for where code runs, how instances are organised, how clients communicate with the server, how mobile UI behaves, and whether the feature actually works in Play mode.
+
+RoDev Architect provides a repeatable workflow for those decisions.
+
+## Capabilities
+
+- **Game architecture:** plan features, systems, data flow, and instance hierarchy.
+- **Luau engineering:** write readable, modular, idiomatic Luau.
+- **Debugging:** trace errors to their cause and provide focused fixes.
+- **UI development:** create responsive interfaces for desktop, mobile, and gamepad.
+- **Networking & security:** design RemoteEvents with server-side validation.
+- **World building:** plan and edit Roblox instances while preserving existing work.
+- **Performance reviews:** identify likely bottlenecks and recommend measured improvements.
+- **Testing:** prepare and run practical checks, then report what was and was not verified.
+- **Beginner teaching:** explain Roblox development step by step without overwhelming the learner.
+
+## Supported environments
+
+| Environment | Workflow |
+| --- | --- |
+| Roblox Studio desktop | Manual Studio instructions or a connected Studio integration, when available |
+| Rustudio | Use available Rustudio MCP actions to inspect and edit the live DataModel |
+| Both | Keep project structure and implementation practices portable |
+
+Integrations are optional. The skill must only use tools that are actually available in the current session; it does not install or configure Studio/Rustudio integrations automatically.
+
+## Install as a Codex skill
+
+1. Download or clone this repository.
+2. Copy the `rodev-architect/` skill folder into your Codex skills directory.
+3. Restart or refresh Codex if the skill does not appear.
+4. Ask Codex to use **RoDev Architect** for your Roblox development task.
+
+Typical user-level location:
+
+```text
+~/.codex/skills/rodev-architect/
+```
+
+On Windows:
+
+```text
+%USERPROFILE%\.codex\skills\rodev-architect\
+```
+
+The repository root itself is the skill folder, so copy this repository's contents into `rodev-architect/` under the skills directory. Check your Codex version's current documentation if your install location differs.
+
+## Repository layout
+
+```text
+.
+├── SKILL.md
+├── README.md
+├── LICENSE
+├── CONTRIBUTING.md
+├── CODE_OF_CONDUCT.md
+├── SECURITY.md
+├── CHANGELOG.md
+├── agents/
+│   └── openai.yaml
+├── references/
+│   ├── luau-patterns.md
+│   ├── roblox-services.md
+│   ├── remote-events.md
+│   ├── ui-development.md
+│   └── performance.md
+└── scripts/
+    └── project-audit.py
+```
+
+## Development quality principles
+
+RoDev Architect follows a few non-negotiable rules:
+
+1. Inspect the existing project before editing.
+2. Preserve unrelated scripts, objects, and user work.
+3. Keep server-authoritative logic on the server.
+4. Treat all client requests as untrusted and validate them server-side.
+5. Use small, testable changes rather than unnecessary rewrites.
+6. Never claim a test passed unless it was actually run.
+7. Never expose credentials, private assets, or secrets in client code or public commits.
+
+## Run the repository audit
+
+Requires Python 3.9 or later. From the repository root:
+
+```bash
+python scripts/project-audit.py
+```
+
+This checks repository structure and basic skill metadata. It does **not** compile Luau or run a Roblox experience.
+
+## Roadmap
+
+See [GitHub Issues](https://github.com/natsuki55878/rodev-architect/issues) for planned work. Initial priorities:
+
+- [ ] Validate the skill against Codex's current skill specification.
+- [ ] Add reproducible Studio desktop workflows.
+- [ ] Document Rustudio MCP setup and supported actions.
+- [ ] Add small, tested example systems.
+- [ ] Add automated repository and documentation checks.
+- [ ] Collect feedback from Roblox developers.
+
+## Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request. Please keep examples original, tested where possible, and safe to redistribute.
+
+## Security
+
+Do not publish API keys, access tokens, private place files, or assets you do not have permission to share. See [SECURITY.md](SECURITY.md) for reporting guidance.
+
+## License and status
+
+Released under the [MIT License](LICENSE).
+
+RoDev Architect is an independent community project. It is not affiliated with, endorsed by, or an official product of OpenAI or Roblox. Roblox, Roblox Studio, Codex, and related names belong to their respective owners.
+
+**Current status:** early development. Use it as an assistant workflow guide, and verify all generated code in your own project.
