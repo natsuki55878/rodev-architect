@@ -106,13 +106,13 @@ for _, player in Players:GetPlayers() do setupPlayer(player) end
     },
     "tycoon-purchase": {
         "title": "Tycoon purchase pad",
-        "setup": ```1. Create Workspace/PurchasePads and put a BasePart inside named StarterDropper.
+        "setup": """1. Create Workspace/PurchasePads and put a BasePart inside named StarterDropper.
 2. Create Workspace/TycoonPlots and add one BasePart per player plot. Name them Plot1, Plot2, etc. Keep them spaced apart; each part is the plot's placement anchor.
 3. Create ServerStorage/TycoonItems and put the model or BasePart to unlock inside named StarterDropper.
 4. Add an IntValue named Cost as a child of the purchase pad and set its Value.
 5. Create leaderstats/Coins for each player in your existing economy system.
-6. Add this generated Script to ServerScriptService. Players are assigned an available plot when they make their first purchase. Items are positioned relative to that plot anchor.```,
-        "code": `--!strict
+6. Add this generated Script to ServerScriptService. Players are assigned an available plot when they make their first purchase. Items are positioned relative to that plot anchor.""",
+        "code": '''--!strict
 -- Script: ServerScriptService/GeneratedSystem.server.lua
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
@@ -218,7 +218,7 @@ Players.PlayerRemoving:Connect(function(player)
         playerFolder:Destroy()
     end
 end)
-`,
+''',
     },
     "simulator-reward": {
         "title": "Simulator activity reward",
