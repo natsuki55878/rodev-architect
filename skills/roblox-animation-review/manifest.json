@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "name": "roblox-animation-review",
+  "display_name": "Roblox Animation Review",
+  "version": "0.1.0",
+  "description": "Review animation timing, pose, contact, continuity, and camera evidence.",
+  "domains": ["roblox", "animation", "critique", "quality"],
+  "triggers": ["review animation", "critique animation", "check keyframes", "animation quality"],
+  "capabilities": ["inspect", "review", "verify"],
+  "requires": ["roblox-animation"],
+  "optional_tools": ["blender", "ffmpeg"],
+  "permissions": ["project.read"],
+  "compatibility": {"agents": ["codex", "claude-code", "generic"], "rodev_min": "0.6.0"},
+  "license": "MIT"
+}
