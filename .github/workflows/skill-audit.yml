@@ -53,8 +53,19 @@ jobs:
       - name: Download Roblox type definitions
         run: curl -fsSL https://luau-lsp.pages.dev/type-definitions/globalTypes.None.d.luau -o /tmp/globalTypes.d.luau
 
-      - name: Analyze Luau examples
+      - name: Generate all gameplay system examples
         run: |
+          set -euo pipefail
+          for system in obby-checkpoints tycoon-purchase simulator-reward driving-spawn; do
+            python scripts/generate_system.py --system "$system" --name "CI $system" --output /tmp/rodev-generated
+          done
+
+      - name: Analyze Luau examples and generated systems
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t generated_files < <(find /tmp/rodev-generated -type f -name '*.lua' -print)
           .tools/luau-lsp analyze --definitions:@roblox=/tmp/globalTypes.d.luau \
             examples/coin-pickup/CoinPickup.server.lua \
-            examples/inventory/InventoryService.lua
+            examples/inventory/InventoryService.lua \
+            "${generated_files[@]}"
