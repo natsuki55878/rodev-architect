@@ -23,5 +23,8 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Run Python generator tests
+        run: python -m unittest discover -s tests -v
+
       - name: Run repository audit
         run: python scripts/project-audit.py
