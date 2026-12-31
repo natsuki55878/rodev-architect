@@ -112,10 +112,10 @@ for _, player in Players:GetPlayers() do setupPlayer(player) end
         "title": "Tycoon purchase pad",
         "setup": """1. Create Workspace/PurchasePads and put a BasePart inside named StarterDropper.
 2. Create Workspace/TycoonPlots and add one BasePart per player plot. Name them Plot1, Plot2, etc. Keep them spaced apart; each part is the plot's placement anchor.
-3. Create ServerStorage/TycoonItems and put the model or BasePart to unlock inside named StarterDropper.
+3. Create ServerStorage/TycoonItems and put the model or BasePart to unlock inside named StarterDropper. The plot needs to be at least the largest template's footprint plus 8 studs in both X and Z for one item. Make it larger for multiple items: each grid cell uses the largest template footprint, with 4 studs of edge padding on every side.
 4. Add an IntValue named Cost as a child of the purchase pad and set its Value.
 5. Create leaderstats/Coins for each player in your existing economy system.
-6. Add this generated Script to ServerScriptService. Players are assigned an available plot when they make their first purchase. Items are positioned relative to that plot anchor.""",
+6. Add this generated Script to ServerScriptService. Players are assigned an available plot when they make their first purchase. Items are placed in fixed-size cells based on the largest template and sit on top of the plot.""",
         "code": '''--!strict
 -- Script: ServerScriptService/GeneratedSystem.server.lua
 local Players = game:GetService("Players")
@@ -144,6 +144,23 @@ local function getPlayerPlot(player: Player): BasePart?
         end
     end
     return nil
+end
+
+local function getLargestTemplateFootprint(): number
+    local largest = 0
+    for _, candidate in itemTemplates:GetChildren() do
+        local size: Vector3? = nil
+        if candidate:IsA("Model") then
+            local _, boundsSize = candidate:GetBoundingBox()
+            size = boundsSize
+        elseif candidate:IsA("BasePart") then
+            size = candidate.Size
+        end
+        if size then
+            largest = math.max(largest, size.X, size.Z)
+        end
+    end
+    return largest
 end
 
 local function tryPurchase(player: Player, pad: BasePart)
@@ -193,26 +210,39 @@ local function tryPurchase(player: Player, pad: BasePart)
     assert(playerFolder, "Failed to create player tycoon folder")
 
     local itemIndex = #playerFolder:GetChildren()
-    local footprint = math.max(boundsSize.X, boundsSize.Z)
+    local cellSize = getLargestTemplateFootprint()
+    if cellSize <= 0 then
+        warn("TycoonItems has no valid Model or BasePart templates")
+        clone:Destroy()
+        return
+    end
+
     local edgePadding = 4
-    local spacing = math.max(12, footprint + edgePadding)
-    local columns = math.floor((plot.Size.X - edgePadding * 2 - footprint) / spacing) + 1
-    local rows = math.floor((plot.Size.Z - edgePadding * 2 - footprint) / spacing) + 1
+    local minimumPlotSide = cellSize + edgePadding * 2
+    local columns = math.floor((plot.Size.X - edgePadding * 2) / cellSize)
+    local rows = math.floor((plot.Size.Z - edgePadding * 2) / cellSize)
     if columns < 1 or rows < 1 then
-        warn(("Tycoon item %s is too large for plot %s"):format(itemId, plot.Name))
+        warn(("Tycoon plot %s is too small for the largest template. Minimum for one item: %.1f x %.1f studs; enlarge it for multiple items."):format(plot.Name, minimumPlotSide, minimumPlotSide))
         clone:Destroy()
         return
     end
     if itemIndex >= columns * rows then
-        warn(("Tycoon plot %s is full; cannot place another item for %s"):format(plot.Name, player.Name))
+        warn(("Tycoon plot %s is full (%d cells); cannot place another item for %s"):format(plot.Name, columns * rows, player.Name))
+        clone:Destroy()
+        return
+    end
+    local itemFootprint = math.max(boundsSize.X, boundsSize.Z)
+    if itemFootprint > cellSize then
+        warn(("Tycoon item %s exceeds the shared cell size %.1f"):format(itemId, cellSize))
         clone:Destroy()
         return
     end
     local column = itemIndex % columns
     local row = math.floor(itemIndex / columns)
-    local localX = -plot.Size.X / 2 + edgePadding + footprint / 2 + column * spacing
-    local localZ = -plot.Size.Z / 2 + edgePadding + footprint / 2 + row * spacing
-    local targetBoundsCFrame = plot.CFrame * CFrame.new(localX, plot.Size.Y / 2 + 3, localZ)
+    local localX = -plot.Size.X / 2 + edgePadding + cellSize / 2 + column * cellSize
+    local localZ = -plot.Size.Z / 2 + edgePadding + cellSize / 2 + row * cellSize
+    local localY = plot.Size.Y / 2 + boundsSize.Y / 2
+    local targetBoundsCFrame = plot.CFrame * CFrame.new(localX, localY, localZ)
     local placement = targetBoundsCFrame * boundsOffset:Inverse()
     clone.Parent = playerFolder
     if clone:IsA("Model") then
@@ -345,26 +375,26 @@ activePrompt.Triggered:Connect(function(player)
     local vehicle = template:Clone() :: Model
     vehicle:SetAttribute("OwnerUserId", player.UserId)
     local boundsCFrame, boundsSize = vehicle:GetBoundingBox()
+    local boundsOffset = vehicle:GetPivot():ToObjectSpace(boundsCFrame)
     local offsets = {Vector3.new(0, 0, -8), Vector3.new(12, 0, -8), Vector3.new(-12, 0, -8), Vector3.new(24, 0, -8), Vector3.new(-24, 0, -8), Vector3.new(0, 0, -20)}
     local overlapParams = OverlapParams.new()
     overlapParams.FilterType = Enum.RaycastFilterType.Exclude
     overlapParams.FilterDescendantsInstances = {spawnPart, template}
-    local clearCFrame: CFrame? = nil
+    local clearPivot: CFrame? = nil
     for _, offset in offsets do
-        local candidate = spawnPart.CFrame * CFrame.new(offset.X, 4, offset.Z)
-        local boundsOffset = vehicle:GetPivot():ToObjectSpace(boundsCFrame)
-        local candidateBounds = candidate * boundsOffset
+        local centerHeight = spawnPart.Size.Y / 2 + boundsSize.Y / 2 + 0.1
+        local candidateBounds = spawnPart.CFrame * CFrame.new(offset.X, centerHeight, offset.Z)
         if #workspace:GetPartBoundsInBox(candidateBounds, boundsSize, overlapParams) == 0 then
-            clearCFrame = candidate
+            clearPivot = candidateBounds * boundsOffset:Inverse()
             break
         end
     end
-    if not clearCFrame then
+    if not clearPivot then
         vehicle:Destroy()
         warn(("No clear vehicle spawn position for %s"):format(player.Name))
         return
     end
-    vehicle:PivotTo(clearCFrame)
+    vehicle:PivotTo(clearPivot)
     vehicle.Parent = workspace
     activeVehicles[player] = vehicle
     vehicle.Destroying:Connect(function()
