@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 import re
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 SYSTEMS = {
@@ -148,8 +150,16 @@ local function tryPurchase(player: Player, pad: BasePart)
     local stats = player:FindFirstChild("leaderstats")
     local coins = stats and stats:FindFirstChild("Coins")
     local template = itemTemplates:FindFirstChild(itemId)
+    if not coins or not coins:IsA("IntValue") then
+        warn(("Tycoon purchase skipped for %s: create leaderstats/Coins (IntValue) first"):format(player.Name))
+        return
+    end
     if not costValue or not costValue:IsA("IntValue") or costValue.Value < 0 then return end
-    if not coins or not coins:IsA("IntValue") or not template then return end
+    if not coins or not coins:IsA("IntValue") then
+        warn(("Simulator reward skipped for %s: create leaderstats/Coins (IntValue) first"):format(player.Name))
+        return
+    end
+    if not template then return end
     if not (template:IsA("Model") or template:IsA("BasePart")) then
         warn(("Tycoon template %s must be a Model or BasePart"):format(template:GetFullName()))
         return
@@ -172,9 +182,20 @@ local function tryPurchase(player: Player, pad: BasePart)
     end
 
     local itemIndex = #playerFolder:GetChildren()
-    local column = itemIndex % 3
-    local row = math.floor(itemIndex / 3)
-    local placement = plot.CFrame * CFrame.new(column * 12, 3, row * 12)
+    local spacing = 12
+    local edgePadding = 4
+    local columns = math.max(1, math.floor((plot.Size.X - edgePadding * 2) / spacing) + 1)
+    local rows = math.max(1, math.floor((plot.Size.Z - edgePadding * 2) / spacing) + 1)
+    if itemIndex >= columns * rows then
+        warn(("Tycoon plot %s is full; cannot place another item for %s"):format(plot.Name, player.Name))
+        clone:Destroy()
+        return
+    end
+    local column = itemIndex % columns
+    local row = math.floor(itemIndex / columns)
+    local localX = -plot.Size.X / 2 + edgePadding + column * spacing
+    local localZ = -plot.Size.Z / 2 + edgePadding + row * spacing
+    local placement = plot.CFrame * CFrame.new(localX, plot.Size.Y / 2 + 3, localZ)
     clone.Parent = playerFolder
     if clone:IsA("Model") then
         clone:PivotTo(placement)
@@ -250,7 +271,10 @@ prompt.Triggered:Connect(function(player)
     if lastClaim[player] and now - lastClaim[player] < COOLDOWN then return end
     local stats = player:FindFirstChild("leaderstats")
     local coins = stats and stats:FindFirstChild("Coins")
-    if not coins or not coins:IsA("IntValue") then return end
+    if not coins or not coins:IsA("IntValue") then
+        warn(("Simulator reward skipped for %s: create leaderstats/Coins (IntValue) first"):format(player.Name))
+        return
+    end
     lastClaim[player] = now
     coins.Value += REWARD
 end)
@@ -299,9 +323,33 @@ prompt.Triggered:Connect(function(player)
 
     local vehicle = template:Clone()
     vehicle:SetAttribute("OwnerUserId", player.UserId)
+    local boundsCFrame, boundsSize = vehicle:GetBoundingBox()
+    local offsets = {Vector3.new(0, 0, -8), Vector3.new(12, 0, -8), Vector3.new(-12, 0, -8), Vector3.new(24, 0, -8), Vector3.new(-24, 0, -8), Vector3.new(0, 0, -20)}
+    local overlapParams = OverlapParams.new()
+    overlapParams.FilterType = Enum.RaycastFilterType.Exclude
+    overlapParams.FilterDescendantsInstances = {spawnPart, template}
+    local clearCFrame: CFrame? = nil
+    for _, offset in offsets do
+        local candidate = spawnPart.CFrame * CFrame.new(offset.X, 4, offset.Z)
+        local candidateBounds = candidate * boundsCFrame.Rotation
+        if #workspace:GetPartBoundsInBox(candidateBounds, boundsSize, overlapParams) == 0 then
+            clearCFrame = candidate
+            break
+        end
+    end
+    if not clearCFrame then
+        vehicle:Destroy()
+        warn(("No clear vehicle spawn position for %s"):format(player.Name))
+        return
+    end
+    vehicle:PivotTo(clearCFrame)
     vehicle.Parent = workspace
-    vehicle:PivotTo(spawnPart.CFrame * CFrame.new(0, 4, -8))
     activeVehicles[player] = vehicle
+    vehicle.Destroying:Connect(function()
+        if activeVehicles[player] == vehicle then
+            activeVehicles[player] = nil
+        end
+    end)
 end)
 
 Players.PlayerRemoving:Connect(removeVehicle)
@@ -311,7 +359,7 @@ Players.PlayerRemoving:Connect(removeVehicle)
 
 
 def safe_name(value: str) -> str:
-    cleaned = re.sub(r"[^A-Za-z0-9 _-]", "", value).strip()
+    cleaned = re.sub(r"[^\w -]", "", value, flags=re.UNICODE).strip()
     cleaned = re.sub(r"\s+", " ", cleaned)
     if not cleaned:
         raise argparse.ArgumentTypeError("System name must contain letters or numbers.")
@@ -346,7 +394,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
 
-    slug = re.sub(r"[^a-z0-9]+", "-", args.name.lower()).strip("-")
+    slug = re.sub(r"[^\w]+", "-", args.name.lower(), flags=re.UNICODE).strip("-_")
     if not slug:
         print("System name must produce a non-empty folder name.", file=sys.stderr)
         return 2
@@ -362,12 +410,18 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Refusing to overwrite existing path: {target}", file=sys.stderr)
         return 2
 
+    staging: Path | None = None
     try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        staging = Path(tempfile.mkdtemp(prefix=f".{target.name}.tmp-", dir=target.parent))
         for relative, content in files.items():
-            destination = target / relative
+            destination = staging / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_text(content, encoding="utf-8")
+        staging.rename(target)
     except OSError as error:
+        if staging is not None:
+            shutil.rmtree(staging, ignore_errors=True)
         print(f"Could not generate system: {error}", file=sys.stderr)
         return 1
 
