@@ -66,6 +66,13 @@ class ScaffoldGameTests(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertEqual(list(Path(temp).iterdir()), [])
 
+    def test_preserves_unicode_folder_names(self):
+        for name, slug in (("खेल", "खेल"), ("Café", "café")):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temp:
+                result = self.run_cli("--genre", "obby", "--name", name, "--output", temp)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertTrue((Path(temp) / slug).is_dir())
+
     def test_rejects_unknown_genre(self):
         result = self.run_cli("--genre", "battle-royale", "--name", "Test")
         self.assertNotEqual(result.returncode, 0)
