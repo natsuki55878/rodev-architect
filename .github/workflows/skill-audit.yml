@@ -51,7 +51,7 @@ jobs:
           .tools/luau-lsp --version
 
       - name: Download Roblox type definitions
-        run: curl -fsSL https://luau-lsp.pages.dev/type-definitions/globalTypes.None.d.luau -o /tmp/globalTypes.d.luau
+        run: curl -fsSL https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/2b12226557aa0d61fecf9a15a1975e4a28739e5/scripts/globalTypes.None.d.luau -o /tmp/globalTypes.d.luau
 
       - name: Generate all gameplay system examples
         run: |
