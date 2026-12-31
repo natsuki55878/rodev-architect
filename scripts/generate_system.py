@@ -171,16 +171,18 @@ local function tryPurchase(player: Player, pad: BasePart)
     end
 
     local clone = template:Clone()
+    local boundsCFrame: CFrame
     local boundsSize: Vector3
     if clone:IsA("Model") then
-        local _, modelSize = clone:GetBoundingBox()
-        boundsSize = modelSize
+        boundsCFrame, boundsSize = clone:GetBoundingBox()
     elseif clone:IsA("BasePart") then
+        boundsCFrame = clone.CFrame
         boundsSize = clone.Size
     else
         clone:Destroy()
         return
     end
+    local boundsOffset = clone:GetPivot():ToObjectSpace(boundsCFrame)
     local playerFolder = ownedFolder:FindFirstChild(tostring(player.UserId))
     if not playerFolder then
         playerFolder = Instance.new("Folder")
@@ -208,7 +210,8 @@ local function tryPurchase(player: Player, pad: BasePart)
     local row = math.floor(itemIndex / columns)
     local localX = -plot.Size.X / 2 + edgePadding + footprint / 2 + column * spacing
     local localZ = -plot.Size.Z / 2 + edgePadding + footprint / 2 + row * spacing
-    local placement = plot.CFrame * CFrame.new(localX, plot.Size.Y / 2 + 3, localZ)
+    local targetBoundsCFrame = plot.CFrame * CFrame.new(localX, plot.Size.Y / 2 + 3, localZ)
+    local placement = targetBoundsCFrame * boundsOffset:Inverse()
     clone.Parent = playerFolder
     if clone:IsA("Model") then
         clone:PivotTo(placement)
