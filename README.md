@@ -1,32 +1,120 @@
 # RoDev Architect
 
-**An open-source Codex skill for building, debugging, reviewing, and testing Roblox experiences.**
+**Plan smarter. Build with guardrails. Test what you ship.**
 
-RoDev Architect helps AI coding agents work like careful Roblox developers: inspect the project first, make scoped Luau changes, respect client/server boundaries, validate remotes, and verify behaviour in Roblox Studio or Rustudio when tools are available.
+RoDev Architect is an open-source AI development skill for Roblox creators. It helps AI coding agents plan, build, debug, review, and validate Roblox experiences across Roblox Studio and Rustudio.
+
+> **The direction:** a hybrid AI game builder where models provide creativity and the application provides reliable, tested building blocks.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Roblox](https://img.shields.io/badge/Platform-Roblox-00A2FF.svg)](https://www.roblox.com/)
-[![Luau](https://img.shields.io/badge/Language-Luau-2C2D72.svg)](https://luau.org/)
+[![Platform: Roblox](https://img.shields.io/badge/Platform-Roblox-00A2FF.svg)](https://www.roblox.com/)
+[![Language: Luau](https://img.shields.io/badge/Language-Luau-2C2D72.svg)](https://luau.org/)
+[![Status: Early development](https://img.shields.io/badge/Status-Early%20development-orange.svg)](#project-status)
 
-## Why RoDev Architect?
+---
 
-Roblox projects are more than scripts. A good implementation must account for where code runs, how instances are organised, how clients communicate with the server, how mobile UI behaves, and whether the feature actually works in Play mode.
+## The idea
 
-RoDev Architect provides a repeatable workflow for those decisions.
+Game development should not depend on a model getting every detail right on the first try.
 
-## Capabilities
+RoDev Architect is moving toward a **hybrid architecture**:
+
+| Creative AI layer | Reliable application layer |
+| --- | --- |
+| Interprets the developer's idea | Validates structured plans |
+| Proposes layouts and themes | Uses tested building blocks |
+| Suggests difficulty and progression | Enforces safety limits and constraints |
+| Chooses text, colours, and style | Applies known-good templates |
+| Proposes requested changes | Shows a preview and waits for approval |
+
+The model returns a structured plan. The application validates that plan before using it to build anything. This separation is intended to make results more predictable across supported models.
+
+**No model is assumed to work well just because it is connected.** Compatibility must be demonstrated through repeatable tests.
+
+## How the proposed builder works
+
+```text
+Developer idea
+     |
+     v
+Requirement analysis
+     |
+     v
+Creative model returns a structured plan
+     |
+     v
+Plan validation and safety checks
+     |
+     v
+Tested templates and building blocks
+     |
+     v
+Preview changes and request approval
+     |
+     v
+Build, test, and report results
+```
+
+The builder is a design direction, not a shipped capability. Its implementation remains paused until the current reliability work in [PR #9](https://github.com/natsuki55878/rodev-architect/pull/9) has been tested.
+
+See [the AI Game Builder design](docs/ai-game-builder-design.md) for the proposed architecture, evaluation plan, first UI scope, and release gates.
+
+## What exists today
+
+RoDev Architect already provides an AI-assisted Roblox development workflow and small repository-side generators.
 
 - **Game architecture:** plan features, systems, data flow, and instance hierarchy.
 - **Luau engineering:** write readable, modular, idiomatic Luau.
-- **Debugging:** trace errors to their cause and provide focused fixes.
-- **UI development:** create responsive interfaces for desktop, mobile, and gamepad.
-- **Networking & security:** design RemoteEvents with server-side validation.
-- **World building:** plan and edit Roblox instances while preserving existing work.
-- **Performance reviews:** identify likely bottlenecks and recommend measured improvements.
-- **Testing:** prepare and run practical checks, then report what was and was not verified.
-- **Beginner teaching:** explain Roblox development step by step without overwhelming the learner.
+- **Debugging and review:** investigate errors and recommend focused fixes.
+- **Responsive UI guidance:** account for desktop, mobile, and gamepad.
+- **Networking and security:** keep important decisions server-authoritative and validate client requests.
+- **World-building guidance:** plan Roblox instances while preserving existing work.
+- **Testing workflow:** prepare practical checks and report what was and was not verified.
+- **Beginner teaching:** explain Roblox development step by step.
 
-## Supported environments
+### Current generators
+
+Create a starter folder for an obby, tycoon, simulator, or driving game:
+
+```bash
+python scripts/scaffold_game.py --genre obby --name "Skybound"
+```
+
+Generate a focused gameplay system:
+
+```bash
+python scripts/generate_system.py --system obby-checkpoints --name "Sky Tower"
+```
+
+Both tools support `--dry-run`. They generate starter files; they do not create a complete live Roblox experience or certify gameplay. Review generated code and test it in Studio or Rustudio.
+
+## Proposed first builder experience
+
+The first planned obby experience is intentionally small:
+
+- Stage counter
+- Timer
+- "You finished!" completion screen
+
+These will be assembled from reviewed UI and script templates rather than arbitrary model-written runtime code. The server will own stage progression, finish validation, and elapsed time. The client will display server-provided state only.
+
+Layouts should use scale-based sizing and be checked at phone and desktop dimensions. Proposed changes should be previewed and approved before they are applied.
+
+## Model support must be measured
+
+A strong model may produce better plans, but a weaker supported model should not be called compatible until evidence says it is.
+
+The planned comparison gives the same obby requests to stronger and weaker candidate models several times each. We will measure:
+
+- Valid structured plans
+- Successful builds
+- Playable results
+- Cost per attempt
+- Time to a validated result
+
+A setup test will check whether a model can return a valid plan. If it cannot, the builder should explain the failure clearly instead of pretending the model is supported.
+
+## Supported development environments
 
 | Environment | Workflow |
 | --- | --- |
@@ -34,13 +122,13 @@ RoDev Architect provides a repeatable workflow for those decisions.
 | Rustudio | Use available Rustudio MCP actions to inspect and edit the live DataModel |
 | Both | Keep project structure and implementation practices portable |
 
-Integrations are optional. The skill must only use tools that are actually available in the current session; it does not install or configure Studio/Rustudio integrations automatically.
+Integrations are optional. The skill only uses tools actually available in the current session. It does not install or configure Studio/Rustudio integrations automatically.
 
 ## Install as a Codex skill
 
 1. Download or clone this repository.
-2. Copy the `rodev-architect/` skill folder into your Codex skills directory.
-3. Restart or refresh Codex if the skill does not appear.
+2. Copy the repository contents into a `rodev-architect/` folder in your Codex skills directory.
+3. Refresh or restart Codex if the skill does not appear.
 4. Ask Codex to use **RoDev Architect** for your Roblox development task.
 
 Typical user-level location:
@@ -55,131 +143,44 @@ On Windows:
 %USERPROFILE%\.codex\skills\rodev-architect\
 ```
 
-The repository root itself is the skill folder, so copy this repository's contents into `rodev-architect/` under the skills directory. Check your Codex version's current documentation if your install location differs.
+Check your Codex version's current documentation if your install location differs.
 
-## Repository layout
+## Engineering principles
 
-```text
-.
-├── SKILL.md
-├── README.md
-├── LICENSE
-├── CONTRIBUTING.md
-├── CODE_OF_CONDUCT.md
-├── SECURITY.md
-├── CHANGELOG.md
-├── agents/
-│   └── openai.yaml
-├── references/
-│   ├── luau-patterns.md
-│   ├── roblox-services.md
-│   ├── remote-events.md
-│   ├── ui-development.md
-│   └── performance.md
-└── scripts/
-    └── project-audit.py
-```
+1. Inspect the existing project before editing.
+2. Preserve unrelated scripts, objects, and user work.
+3. Keep server-authoritative logic on the server.
+4. Treat client requests as untrusted and validate them server-side.
+5. Validate model output before it reaches a builder.
+6. Use small, testable changes rather than unnecessary rewrites.
+7. Show proposed changes and obtain approval before applying them.
+8. Never claim a test passed unless it was actually run.
+9. Report failed, skipped, and unverified checks honestly.
+10. Never expose credentials, private assets, or secrets in client code or public commits.
 
-## Reusable systems and code-review references
+## Run repository checks
 
-The v0.3 toolkit adds:
-- [System recipes](references/system-recipes.md) for coin pickups, inventories, quests, and combat.
-- [Luau quality checklist](references/luau-quality-checks.md) for correctness, security, style, persistence, UI, and performance reviews.
-- [Coin pickup example](examples/coin-pickup/CoinPickup.server.lua), a small server-authoritative prototype.
-- [Inventory service example](examples/inventory/InventoryService.lua), a server-only in-memory ModuleScript.
-
-Read [example setup notes](examples/README.md) before copying code. Examples are starting points, not production-ready frameworks. The inventory example has no persistence or client remotes, and the coin example expects a pre-existing `leaderstats/Coins` value.
-
-## Game foundation generator (v0.4)
-
-Generate a starter folder for an obby, tycoon, simulator, or driving game:
-
-```bash
-python scripts/scaffold_game.py --genre driving --name "Drift Lab"
-```
-
-Preview without writing:
-
-```bash
-python scripts/scaffold_game.py --genre tycoon --name "Mini Tycoon" --dry-run
-```
-
-The generator creates a small server/client folder layout and a project README. It refuses to overwrite an existing destination. It does not build a map, vehicle physics, UI, DataStores, remotes, or a finished playable game. See [the game foundations guide](references/game-foundations.md) for exact setup and limitations.
-
-Run the automated checks:
+Requires Python 3.9 or later:
 
 ```bash
 python -m unittest discover -s tests -v
 python scripts/project-audit.py
 ```
 
-## Gameplay system generator (v0.5)
+These checks validate repository-side Python tooling and repository structure. They do not compile Luau or certify Roblox gameplay.
 
-Generate a focused server-side mechanic for an existing or newly scaffolded game:
+## Project status
 
-```bash
-python scripts/generate_system.py --system obby-checkpoints --name "Sky Tower"
-```
+**Early development.** Existing skill guidance and generators are available, while the hybrid AI Game Builder remains a proposed design. Roblox Studio gameplay results must be recorded from real test runs.
 
-Supported systems: `obby-checkpoints`, `tycoon-purchase`, `simulator-reward`, and `driving-spawn`. Preview first with `--dry-run`. Each generated folder contains a Script for ServerScriptService and a README with required Workspace/ServerStorage setup. The generator refuses to overwrite an existing folder.
-
-These are starter systems, not complete games. They do not create live Studio instances, client UI, persistent saves, vehicle physics, or a production anti-cheat layer. Review and test the generated code in a separate place. See [the system generator guide](references/system-generator.md).
-
-## Development quality principles
-
-RoDev Architect follows a few non-negotiable rules:
-
-1. Inspect the existing project before editing.
-2. Preserve unrelated scripts, objects, and user work.
-3. Keep server-authoritative logic on the server.
-4. Treat all client requests as untrusted and validate them server-side.
-5. Use small, testable changes rather than unnecessary rewrites.
-6. Never claim a test passed unless it was actually run.
-7. Never expose credentials, private assets, or secrets in client code or public commits.
-
-## Run the repository audit
-
-Requires Python 3.9 or later. From the repository root:
-
-```bash
-python scripts/project-audit.py
-```
-
-This checks repository structure and basic skill metadata. It does **not** compile Luau or run a Roblox experience.
-
-## Live Studio intelligence (v0.2)
-
-The skill now includes a live-integration workflow and environment-specific references:
-- [Rustudio MCP integration guide](references/rustudio-integration.md)
-- [Roblox Studio desktop workflow guide](references/studio-workflows.md)
-
-The Rustudio guide maps common inspection, source editing, property, Output, and Play-mode capabilities. It explicitly requires capability discovery and connection checks before any operation. If the integration is disconnected, the skill falls back to precise manual instructions.
-
-A GitHub Actions workflow runs the repository structure audit on pushes and pull requests. This CI check does not compile Luau or certify game behaviour.
-
-## Roadmap
-
-See [GitHub Issues](https://github.com/natsuki55878/rodev-architect/issues) for planned work. Initial priorities:
-
-- [ ] Validate the skill against Codex's current skill specification.
-- [ ] Add reproducible Studio desktop workflows.
-- [ ] Document Rustudio MCP setup and supported actions.
-- [ ] Add small, tested example systems.
-- [ ] Add automated repository and documentation checks.
-- [ ] Collect feedback from Roblox developers.
+The current priority is to finish and validate [PR #9](https://github.com/natsuki55878/rodev-architect/pull/9). The builder stays paused until that work has passed its required checks. No production-readiness or zero-bug guarantee is made.
 
 ## Contributing
 
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request. Please keep examples original, tested where possible, and safe to redistribute.
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request. Keep examples original, tested where possible, and safe to redistribute.
 
-## Security
-
-Do not publish API keys, access tokens, private place files, or assets you do not have permission to share. See [SECURITY.md](SECURITY.md) for reporting guidance.
-
-## License and status
+## License and independence
 
 Released under the [MIT License](LICENSE).
 
 RoDev Architect is an independent community project. It is not affiliated with, endorsed by, or an official product of OpenAI or Roblox. Roblox, Roblox Studio, Codex, and related names belong to their respective owners.
-
-**Current status:** early development. Use it as an assistant workflow guide, and verify all generated code in your own project.
