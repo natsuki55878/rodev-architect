@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Added
+- Gameplay system generator for obby checkpoints, tycoon purchases, simulator rewards, and driving vehicle spawn lifecycle.
+- Generator tests and expanded CI validation.
 - Live Studio intelligence workflow with connection, inspection, scoped-edit, synchronization, and verification guidance.
 - Rustudio MCP capability map and disconnected-session fallback.
 - Roblox Studio desktop workflow reference.
