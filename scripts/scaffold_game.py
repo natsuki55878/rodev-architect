@@ -154,7 +154,7 @@ def main() -> int:
         for relative, content in files.items():
             destination = target / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_text(content, encoding="utf-8", newline="\n")
+            destination.write_text(content, encoding="utf-8")
     except OSError as error:
         print(f"Could not create starter project: {error}", file=sys.stderr)
         return 1
