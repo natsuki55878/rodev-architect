@@ -10,6 +10,7 @@ local COIN_TAG = "Coin"
 local DEFAULT_VALUE = 1
 
 local collected: {[BasePart]: boolean} = {}
+local touchConnections: {[BasePart]: RBXScriptConnection} = {}
 
 local function getCoinsValue(player: Player): IntValue?
 	local leaderstats = player:FindFirstChild("leaderstats")
@@ -41,7 +42,10 @@ local function connectCoin(instance: Instance)
 	end
 
 	local coin = instance
-	coin.Touched:Connect(function(hit: BasePart)
+	if touchConnections[coin] then
+		return
+	end
+	touchConnections[coin] = coin.Touched:Connect(function(hit: BasePart)
 		if collected[coin] or not coin:IsDescendantOf(workspace) then
 			return
 		end
@@ -76,6 +80,11 @@ end
 CollectionService:GetInstanceAddedSignal(COIN_TAG):Connect(connectCoin)
 CollectionService:GetInstanceRemovedSignal(COIN_TAG):Connect(function(instance)
 	if instance:IsA("BasePart") then
+		local connection = touchConnections[instance]
+		if connection then
+			connection:Disconnect()
+			touchConnections[instance] = nil
+		end
 		collected[instance] = nil
 	end
 end)
