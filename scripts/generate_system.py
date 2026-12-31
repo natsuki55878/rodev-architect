@@ -286,13 +286,13 @@ This is an editable starter implementation, not a production-ready framework. Re
     }
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Generate one Roblox gameplay system.")
     parser.add_argument("--system", required=True, choices=sorted(SYSTEMS))
     parser.add_argument("--name", required=True, type=safe_name)
     parser.add_argument("--output", type=Path, default=Path("generated-systems"))
     parser.add_argument("--dry-run", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     slug = re.sub(r"[^a-z0-9]+", "-", args.name.lower()).strip("-")
     target = args.output.expanduser() / slug
