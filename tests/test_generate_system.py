@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from scripts.generate_system import SYSTEMS, build_files, main
@@ -36,6 +37,22 @@ class GenerateSystemTests(unittest.TestCase):
             result = main(["--system", "obby-checkpoints", "--name", "___",
                            "--output", directory])
             self.assertEqual(result, 2)
+            self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_preserves_unicode_folder_names(self):
+        for name, slug in (("खेल", "खेल"), ("Café", "café")):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
+                result = main(["--system", "obby-checkpoints", "--name", name,
+                               "--output", directory])
+                self.assertEqual(result, 0)
+                self.assertTrue((Path(directory) / slug).is_dir())
+
+    def test_failed_write_removes_staging_folder(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch("pathlib.Path.write_text", side_effect=OSError("simulated write failure")):
+                result = main(["--system", "obby-checkpoints", "--name", "Broken Write",
+                               "--output", directory])
+            self.assertEqual(result, 1)
             self.assertEqual(list(Path(directory).iterdir()), [])
 
     def test_refuses_overwrite(self):
