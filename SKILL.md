@@ -155,6 +155,12 @@ When building common gameplay systems, consult `references/system-recipes.md` fo
 
 For code reviews, use `references/luau-quality-checks.md`. Label heuristic findings as heuristic; do not imply a text scan is a compiler, security proof, or performance benchmark. Adapt item catalogues, limits, instance paths, and game rules to the actual project before use.
 
+## Game foundation generator
+
+When the user wants a new starter project, use `scripts/scaffold_game.py` to generate a fresh local folder for one of four genres: obby, tycoon, simulator, or driving. Read `references/game-foundations.md` first. Use dry-run when checking the output shape, and never overwrite an existing destination. The generator writes files only; it does not mutate a connected Studio/Rustudio project or claim to create a playable game.
+
+The generated files must be inspected and adapted to the target place. For driving projects, inspect the existing vehicle model, chassis, constraints, seat, and ownership before writing vehicle-control code. Keep rewards, purchases, progression, and other authoritative state on the server.
+
 ## Open-source quality bar
 
 When preparing RoDev Architect for public use:
