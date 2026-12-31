@@ -146,6 +146,15 @@ For beginner tutorials, give only the next manageable step unless the user asks 
 
 For code, provide complete runnable snippets, not fragments with unexplained omissions. Include the script type and exact location. Never silently omit required setup.
 
+## Reusable system recipes and examples
+
+When building common gameplay systems, consult `references/system-recipes.md` for server/client boundaries and an incremental implementation plan. Use the examples as teaching references, not as unreviewed production code:
+
+- `examples/coin-pickup/CoinPickup.server.lua`: server-authoritative prototype coin pickup.
+- `examples/inventory/InventoryService.lua`: server-only in-memory inventory ModuleScript.
+
+For code reviews, use `references/luau-quality-checks.md`. Label heuristic findings as heuristic; do not imply a text scan is a compiler, security proof, or performance benchmark. Adapt item catalogues, limits, instance paths, and game rules to the actual project before use.
+
 ## Open-source quality bar
 
 When preparing RoDev Architect for public use:
