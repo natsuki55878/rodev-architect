@@ -1,9 +1,6 @@
 # Changelog
 
-## [Unreleased]
-
-### Added
-- Live Studio intelligence workflow with connection, inspection, scoped-edit, synchronization, and verification guidance.
+## [Unreleased]\n\n### Added\n- Gameplay system generator for obby checkpoints, tycoon purchases, simulator rewards, and driving vehicle spawn lifecycle.\n- Generator tests and expanded CI validation.\n- Live Studio intelligence workflow with connection, inspection, scoped-edit, synchronization, and verification guidance.
 - Rustudio MCP capability map and disconnected-session fallback.
 - Roblox Studio desktop workflow reference.
 - GitHub Actions workflow for repository structure checks.
