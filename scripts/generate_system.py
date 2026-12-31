@@ -106,22 +106,41 @@ for _, player in Players:GetPlayers() do setupPlayer(player) end
     },
     "tycoon-purchase": {
         "title": "Tycoon purchase pad",
-        "setup": """1. Create Workspace/PurchasePads and put a BasePart inside named StarterDropper.
-2. Create ServerStorage/TycoonItems and put the model to unlock inside named StarterDropper.
-3. Add an IntValue named Cost as a child of the purchase pad and set its Value.
-4. Create leaderstats/Coins for each player in your existing economy system.
-5. Add this generated Script to ServerScriptService. Each player gets a separate unlocked clone in Workspace/PlayerTycoons.""",
-        "code": '''--!strict
+        "setup": ```1. Create Workspace/PurchasePads and put a BasePart inside named StarterDropper.
+2. Create Workspace/TycoonPlots and add one BasePart per player plot. Name them Plot1, Plot2, etc. Keep them spaced apart; each part is the plot's placement anchor.
+3. Create ServerStorage/TycoonItems and put the model or BasePart to unlock inside named StarterDropper.
+4. Add an IntValue named Cost as a child of the purchase pad and set its Value.
+5. Create leaderstats/Coins for each player in your existing economy system.
+6. Add this generated Script to ServerScriptService. Players are assigned an available plot when they make their first purchase. Items are positioned relative to that plot anchor.```,
+        "code": `--!strict
 -- Script: ServerScriptService/GeneratedSystem.server.lua
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 local pads = workspace:WaitForChild("PurchasePads")
+local plots = workspace:WaitForChild("TycoonPlots")
 local itemTemplates = ServerStorage:WaitForChild("TycoonItems")
 local ownedFolder = workspace:FindFirstChild("PlayerTycoons") or Instance.new("Folder")
 ownedFolder.Name = "PlayerTycoons"
 ownedFolder.Parent = workspace
 
 local purchased: {[Player]: {[string]: boolean}} = {}
+local playerPlots: {[Player]: BasePart} = {}
+
+local function getPlayerPlot(player: Player): BasePart?
+    local existing = playerPlots[player]
+    if existing and existing.Parent then
+        return existing
+    end
+
+    for _, candidate in plots:GetChildren() do
+        if candidate:IsA("BasePart") and candidate:GetAttribute("OwnerUserId") == nil then
+            candidate:SetAttribute("OwnerUserId", player.UserId)
+            playerPlots[player] = candidate
+            return candidate
+        end
+    end
+    return nil
+end
 
 local function tryPurchase(player: Player, pad: BasePart)
     local itemId = pad.Name
@@ -131,8 +150,18 @@ local function tryPurchase(player: Player, pad: BasePart)
     local template = itemTemplates:FindFirstChild(itemId)
     if not costValue or not costValue:IsA("IntValue") or costValue.Value < 0 then return end
     if not coins or not coins:IsA("IntValue") or not template then return end
+    if not (template:IsA("Model") or template:IsA("BasePart")) then
+        warn(("Tycoon template %s must be a Model or BasePart"):format(template:GetFullName()))
+        return
+    end
     if purchased[player] and purchased[player][itemId] then return end
     if coins.Value < costValue.Value then return end
+
+    local plot = getPlayerPlot(player)
+    if not plot then
+        warn(("No free tycoon plot for %s"):format(player.Name))
+        return
+    end
 
     local clone = template:Clone()
     local playerFolder = ownedFolder:FindFirstChild(tostring(player.UserId))
@@ -141,7 +170,18 @@ local function tryPurchase(player: Player, pad: BasePart)
         playerFolder.Name = tostring(player.UserId)
         playerFolder.Parent = ownedFolder
     end
+
+    local itemIndex = #playerFolder:GetChildren()
+    local column = itemIndex % 3
+    local row = math.floor(itemIndex / 3)
+    local placement = plot.CFrame * CFrame.new(column * 12, 3, row * 12)
     clone.Parent = playerFolder
+    if clone:IsA("Model") then
+        clone:PivotTo(placement)
+    else
+        clone.CFrame = placement
+    end
+
     coins.Value -= costValue.Value
     purchased[player] = purchased[player] or {}
     purchased[player][itemId] = true
@@ -165,8 +205,20 @@ end
 
 for _, pad in pads:GetChildren() do connectPad(pad) end
 pads.ChildAdded:Connect(connectPad)
-Players.PlayerRemoving:Connect(function(player) purchased[player] = nil end)
-''',
+
+Players.PlayerRemoving:Connect(function(player)
+    purchased[player] = nil
+    local plot = playerPlots[player]
+    if plot then
+        plot:SetAttribute("OwnerUserId", nil)
+        playerPlots[player] = nil
+    end
+    local playerFolder = ownedFolder:FindFirstChild(tostring(player.UserId))
+    if playerFolder then
+        playerFolder:Destroy()
+    end
+end)
+`,
     },
     "simulator-reward": {
         "title": "Simulator activity reward",
@@ -295,6 +347,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     slug = re.sub(r"[^a-z0-9]+", "-", args.name.lower()).strip("-")
+    if not slug:
+        print("System name must produce a non-empty folder name.", file=sys.stderr)
+        return 2
     target = args.output.expanduser() / slug
     files = build_files(args.system, args.name)
 
