@@ -7,6 +7,7 @@ import re
 import shutil
 import sys
 import tempfile
+import unicodedata
 from pathlib import Path
 
 GENRES = {
@@ -37,8 +38,24 @@ GENRES = {
 }
 
 
+def make_slug(value: str) -> str:
+    normalized = unicodedata.normalize("NFC", value).casefold()
+    slug: list[str] = []
+    pending_separator = False
+    for character in normalized:
+        category = unicodedata.category(character)[0]
+        if category in {"L", "M", "N"}:
+            if pending_separator and slug:
+                slug.append("-")
+            slug.append(character)
+            pending_separator = False
+        else:
+            pending_separator = True
+    return "".join(slug).strip("-")
+
+
 def safe_name(value: str) -> str:
-    cleaned = re.sub(r"[^\w -]", "", value, flags=re.UNICODE).strip()
+    cleaned = "".join(character for character in unicodedata.normalize("NFC", value) if unicodedata.category(character)[0] in {"L", "M", "N"} or character in " _-").strip()
     cleaned = re.sub(r"\s+", " ", cleaned)
     if not cleaned:
         raise argparse.ArgumentTypeError("Project name must contain letters or numbers.")
@@ -138,7 +155,7 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="List files without writing them.")
     args = parser.parse_args()
 
-    slug = re.sub(r"[^\w]+", "-", args.name.lower(), flags=re.UNICODE).strip("-_")
+    slug = make_slug(args.name)
     if not slug:
         print("Project name must produce a non-empty folder name.", file=sys.stderr)
         return 2
