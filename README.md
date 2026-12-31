@@ -26,6 +26,13 @@ RoDev Architect provides a repeatable workflow for those decisions.
 - **Testing:** prepare and run practical checks, then report what was and was not verified.
 - **Beginner teaching:** explain Roblox development step by step without overwhelming the learner.
 
+
+## Specialist skill library
+
+Focused packages cover VFX/SFX, worldbuilding, animation/cutscenes, animation review, and data/tooling. Each package contains a `SKILL.md` and `manifest.json`. See [the skill package specification](references/skill-authoring.md) and [the upstream integration catalog](references/integration-catalog.md).
+
+**Permission limitation:** manifest `permissions` values are descriptive metadata only. This repository does not currently include a runtime permission-enforcement engine. They do not technically prevent an agent or tool from reading, writing, executing commands, or accessing the network. Agents must still follow their host platform's permission controls and request approval for consequential actions. Do not treat a manifest entry as an enforced security boundary.
+
 ## Supported environments
 
 | Environment | Workflow |
@@ -63,21 +70,35 @@ The repository root itself is the skill folder, so copy this repository's conten
 .
 ├── SKILL.md
 ├── README.md
-├── LICENSE
-├── CONTRIBUTING.md
-├── CODE_OF_CONDUCT.md
-├── SECURITY.md
+├── LICENSE / CONTRIBUTING.md / CODE_OF_CONDUCT.md / SECURITY.md
 ├── CHANGELOG.md
 ├── agents/
 │   └── openai.yaml
 ├── references/
-│   ├── luau-patterns.md
-│   ├── roblox-services.md
-│   ├── remote-events.md
-│   ├── ui-development.md
-│   └── performance.md
-└── scripts/
-    └── project-audit.py
+│   ├── luau-patterns.md / luau-quality-checks.md
+│   ├── performance.md / remote-events.md / roblox-services.md
+│   ├── rustudio-integration.md / studio-workflows.md / ui-development.md
+│   ├── game-foundations.md / system-generator.md / system-recipes.md
+│   └── skill-authoring.md / integration-catalog.md
+├── examples/
+│   ├── coin-pickup/ / inventory/
+│   ├── game-foundations/ / system-generator/
+│   └── README.md
+├── scripts/
+│   ├── scaffold_game.py
+│   ├── generate_system.py
+│   └── project-audit.py
+├── tests/
+│   ├── test_scaffold_game.py
+│   └── test_generate_system.py
+├── skills/
+│   ├── roblox-vfx-sfx/
+│   ├── roblox-worldbuilding/
+│   ├── roblox-animation/
+│   ├── roblox-animation-review/
+│   └── roblox-data-and-tooling/
+└── .github/workflows/
+    └── skill-audit.yml
 ```
 
 ## Reusable systems and code-review references
@@ -184,20 +205,6 @@ RoDev Architect is an independent community project. It is not affiliated with, 
 
 **Current status:** early development. Use it as an assistant workflow guide, and verify all generated code in your own project.
 
-
-## Specialist skill library (v0.6)
-
-RoDev now includes focused, independently loadable skill packages:
-
-- **VFX and SFX:** particle effects, beams, trails, ambience, sound discovery, and performance-aware presentation.
-- **Worldbuilding:** map specifications, greyboxing, traversal checks, models, terrain, and textures.
-- **Animation and cutscenes:** keyframe planning, pose beats, camera choreography, and mobile-safe framing.
-- **Animation review:** evidence-based checks for timing, pose, contact, continuity, and camera behaviour.
-- **Data and tooling:** player persistence design and version-aware Rojo, Selene, Fusion, and ProfileStore workflows.
-
-Each package has a `SKILL.md` and a `manifest.json`. See [the skill package specification](references/skill-authoring.md) to create custom skills, and [the integration catalog](references/integration-catalog.md) for upstream references and licensing boundaries.
-
-These packages contain original RoDev guidance. They do not bundle third-party code, assets, plugins, or models from the referenced repositories. Integrations remain optional and must be detected before use. Imported skills are untrusted and cannot bypass RoDev permissions or security rules.
 
 ## Upstream projects informing RoDev
 
