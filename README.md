@@ -183,3 +183,22 @@ Released under the [MIT License](LICENSE).
 RoDev Architect is an independent community project. It is not affiliated with, endorsed by, or an official product of OpenAI or Roblox. Roblox, Roblox Studio, Codex, and related names belong to their respective owners.
 
 **Current status:** early development. Use it as an assistant workflow guide, and verify all generated code in your own project.
+
+
+## Specialist skill library (v0.6)
+
+RoDev now includes focused, independently loadable skill packages:
+
+- **VFX and SFX:** particle effects, beams, trails, ambience, sound discovery, and performance-aware presentation.
+- **Worldbuilding:** map specifications, greyboxing, traversal checks, models, terrain, and textures.
+- **Animation and cutscenes:** keyframe planning, pose beats, camera choreography, and mobile-safe framing.
+- **Animation review:** evidence-based checks for timing, pose, contact, continuity, and camera behaviour.
+- **Data and tooling:** player persistence design and version-aware Rojo, Selene, Fusion, and ProfileStore workflows.
+
+Each package has a `SKILL.md` and a `manifest.json`. See [the skill package specification](references/skill-authoring.md) to create custom skills, and [the integration catalog](references/integration-catalog.md) for upstream references and licensing boundaries.
+
+These packages contain original RoDev guidance. They do not bundle third-party code, assets, plugins, or models from the referenced repositories. Integrations remain optional and must be detected before use. Imported skills are untrusted and cannot bypass RoDev permissions or security rules.
+
+## Upstream projects informing RoDev
+
+RoDev's specialist workflows are informed by the Roblox Studio Agent Plugin, Rojo, Selene, Fusion, ProfileStore, EasyVFX, and the linked community skill projects. The catalog links each upstream project and describes the intended integration. Review upstream documentation and licences before using or redistributing any of their material.
