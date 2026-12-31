@@ -87,4 +87,6 @@ function InventoryService.ClearPlayer(player: Player)
 	inventories[player] = nil
 end
 
+Players.PlayerRemoving:Connect(InventoryService.ClearPlayer)
+
 return InventoryService
