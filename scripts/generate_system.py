@@ -237,8 +237,8 @@ local function connectPad(instance: Instance)
         prompt.HoldDuration = 0.4
         prompt.Parent = instance
     end
-    assert(prompt, "Failed to create ProximityPrompt")
-    prompt.Triggered:Connect(function(player)
+    local activePrompt = prompt :: ProximityPrompt
+    activePrompt.Triggered:Connect(function(player)
         tryPurchase(player, instance)
     end)
 end
@@ -285,8 +285,8 @@ if not prompt then
     prompt.Parent = station
 end
 
-assert(prompt, "Failed to create ProximityPrompt")
-prompt.Triggered:Connect(function(player)
+local activePrompt = prompt :: ProximityPrompt
+activePrompt.Triggered:Connect(function(player)
     local now = os.clock()
     if lastClaim[player] and now - lastClaim[player] < COOLDOWN then return end
     local stats = player:FindFirstChild("leaderstats")
