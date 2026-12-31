@@ -27,6 +27,10 @@ python scripts/generate_system.py --system driving-spawn --name "Drift Garage"
 
 Other system keys are `obby-checkpoints`, `tycoon-purchase`, and `simulator-reward`. Output defaults to `generated-systems/`. Existing destination folders are never overwritten.
 
+## Roblox Studio verification
+
+Use [`docs/studio-test-checklist.md`](../docs/studio-test-checklist.md) to record manual tests for tycoon placement, coins, vehicle spawning, and obby checkpoints. The checklist intentionally leaves actual results blank until a person runs each test in Roblox Studio.
+
 ## Safety and adaptation
 
 - All generated scripts are server-side. Client UI and input are intentionally out of scope.
