@@ -12,31 +12,34 @@ REQUIRED = [
     "CONTRIBUTING.md",
     "CODE_OF_CONDUCT.md",
     "SECURITY.md",
-    "CHANGELOG.md",\n    "references/rustudio-integration.md",\n    "references/studio-workflows.md",
+    "CHANGELOG.md",
     "agents/openai.yaml",
     "references/luau-patterns.md",
     "references/roblox-services.md",
     "references/remote-events.md",
     "references/ui-development.md",
     "references/performance.md",
+    "references/rustudio-integration.md",
+    "references/studio-workflows.md",
+    ".github/workflows/skill-audit.yml",
 ]
 
-errors = [f"Missing required file: {p}" for p in REQUIRED if not (ROOT / p).is_file()]
+errors = [f"Missing required file: {path}" for path in REQUIRED if not (ROOT / path).is_file()]
 skill = ROOT / "SKILL.md"
 if skill.exists():
     content = skill.read_text(encoding="utf-8")
     if not content.startswith("---\n"):
         errors.append("SKILL.md must begin with YAML frontmatter.")
-    if not re.search(r"(?m)^name:\s*rodev-architect\s*$", content):
+    if not re.search(r"(?m)^name:\\s*rodev-architect\\s*$", content):
         errors.append("SKILL.md frontmatter is missing name: rodev-architect.")
     if len(content) < 1500:
         errors.append("SKILL.md is unexpectedly short.")
 
 agent = ROOT / "agents/openai.yaml"
 if agent.exists():
-    text = agent.read_text(encoding="utf-8")
+    content = agent.read_text(encoding="utf-8")
     for key in ("display_name:", "short_description:", "default_prompt:"):
-        if key not in text:
+        if key not in content:
             errors.append(f"agents/openai.yaml is missing {key}")
 
 if errors:
