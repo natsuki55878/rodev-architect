@@ -55,8 +55,15 @@ local function connectCoin(instance: Instance)
 			return
 		end
 
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if not humanoid or humanoid.Health <= 0 then
+			return
+		end
+
 		local coins = getCoinsValue(player)
 		if not coins then
+			warn(("Coin pickup skipped for %s: create leaderstats/Coins (IntValue) first"):format(player.Name))
 			return
 		end
 
