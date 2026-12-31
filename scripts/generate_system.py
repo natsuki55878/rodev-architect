@@ -83,6 +83,7 @@ local function setupPlayer(player: Player)
         leaderstats.Name = "leaderstats"
         leaderstats.Parent = player
     end
+    assert(leaderstats, "Failed to create leaderstats folder")
     local stage = leaderstats:FindFirstChild("Stage")
     if not stage then
         stage = Instance.new("IntValue")
@@ -189,6 +190,7 @@ local function tryPurchase(player: Player, pad: BasePart)
         playerFolder.Name = tostring(player.UserId)
         playerFolder.Parent = ownedFolder
     end
+    assert(playerFolder, "Failed to create player tycoon folder")
 
     local itemIndex = #playerFolder:GetChildren()
     local footprint = math.max(boundsSize.X, boundsSize.Z)
@@ -235,6 +237,7 @@ local function connectPad(instance: Instance)
         prompt.HoldDuration = 0.4
         prompt.Parent = instance
     end
+    assert(prompt, "Failed to create ProximityPrompt")
     prompt.Triggered:Connect(function(player)
         tryPurchase(player, instance)
     end)
