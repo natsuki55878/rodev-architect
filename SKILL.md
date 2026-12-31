@@ -154,3 +154,54 @@ When preparing RoDev Architect for public use:
 - Do not include user credentials, place files, private assets, or personal information.
 - Add reproducible test instructions.
 - Document supported environments and limitations.
+
+
+## Live Studio intelligence workflow
+
+When an actual Studio integration is available, use it as a controlled tool surface:
+
+1. **Discover capabilities first.** Inspect the currently available tool list and read each relevant action's schema. Tool names and capabilities vary by integration and version.
+2. **Establish session context.** Check whether the Studio window is connected, which place is open, and whether it is in edit or Play mode.
+3. **Read before writing.** Inspect the DataModel tree, relevant properties, and source for the smallest set of affected instances.
+4. **Plan the mutation.** State the exact instances and scripts that will change. Prefer reversible, scoped edits.
+5. **Apply edits.** Use the integration's source/property/instance operations only after confirming their schemas and target paths.
+6. **Wait for synchronization.** In collaborative or live-edit sessions, check that pending edits were sent and acknowledged before proceeding.
+7. **Verify.** Read Output, inspect the changed instances, and run a Play test when appropriate. Stop the test session when finished.
+8. **Report honestly.** Separate successful tool operations from verified gameplay behaviour.
+
+### Rustudio MCP capability map
+
+If these actions are exposed by the connected Rustudio MCP server, they can support the following workflow. Always rediscover schemas rather than assuming the list is complete or unchanged.
+
+| Need | Example action |
+|---|---|
+| Session status | `session_info` |
+| Inspect Explorer/DataModel | `get_tree` |
+| Inspect properties | `get_properties` |
+| Read script source | `get_source` |
+| Search scripts | `grep_scripts` |
+| Read Output | `read_output` |
+| Change script source | `set_source` |
+| Change properties | `set_properties` |
+| Create an instance | `create_instance` |
+| Move or rename an instance | `move_instance` |
+| Run a Luau diagnostic | `run_luau` |
+| Start/stop a test | `play`, `stop` |
+| Capture a Studio view | `screenshot`, `frame_shot` |
+| Undo/redo | `undo`, `redo` |
+
+Do not use `run_luau` as a substitute for understanding the target context. Prefer read-only inspection first. A command executed in the edit DataModel can modify the project; use it only when the requested change is clear and scoped.
+
+### Disconnected integrations
+
+If the Studio tab or MCP connection is disconnected, do not repeatedly retry mutations or claim to have inspected the project. Explain that live inspection is unavailable, provide the exact manual Studio steps, and resume live operations only after the user reconnects the environment.
+
+## Roblox Studio desktop workflow
+
+When there is no connected desktop integration:
+- Give exact Explorer paths and instance classes.
+- Explain whether each item is a Script, LocalScript, or ModuleScript.
+- Provide complete code and all required setup.
+- Tell the user where to open Output and how to run a Play test.
+- For multi-step beginner tasks, give one manageable step at a time.
+- Do not describe manual instructions as actions already performed in Studio.
