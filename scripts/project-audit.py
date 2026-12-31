@@ -30,6 +30,10 @@ REQUIRED = [
     "examples/game-foundations/README.md",
     "scripts/scaffold_game.py",
     "tests/test_scaffold_game.py",
+    "scripts/generate_system.py",
+    "tests/test_generate_system.py",
+    "references/system-generator.md",
+    "examples/system-generator/README.md",
     ".github/workflows/skill-audit.yml",
 ]
 
