@@ -12,7 +12,7 @@ REQUIRED = [
     "CONTRIBUTING.md",
     "CODE_OF_CONDUCT.md",
     "SECURITY.md",
-    "CHANGELOG.md",
+    "CHANGELOG.md",\n    "references/rustudio-integration.md",\n    "references/studio-workflows.md",
     "agents/openai.yaml",
     "references/luau-patterns.md",
     "references/roblox-services.md",
