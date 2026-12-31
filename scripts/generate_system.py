@@ -155,10 +155,6 @@ local function tryPurchase(player: Player, pad: BasePart)
         return
     end
     if not costValue or not costValue:IsA("IntValue") or costValue.Value < 0 then return end
-    if not coins or not coins:IsA("IntValue") then
-        warn(("Simulator reward skipped for %s: create leaderstats/Coins (IntValue) first"):format(player.Name))
-        return
-    end
     if not template then return end
     if not (template:IsA("Model") or template:IsA("BasePart")) then
         warn(("Tycoon template %s must be a Model or BasePart"):format(template:GetFullName()))
