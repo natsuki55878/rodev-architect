@@ -102,6 +102,16 @@ python scripts/project-audit.py
 
 This checks repository structure and basic skill metadata. It does **not** compile Luau or run a Roblox experience.
 
+## Live Studio intelligence (v0.2 development)
+
+The skill now includes a live-integration workflow and environment-specific references:
+- [Rustudio MCP integration guide](references/rustudio-integration.md)
+- [Roblox Studio desktop workflow guide](references/studio-workflows.md)
+
+The Rustudio guide maps common inspection, source editing, property, Output, and Play-mode capabilities. It explicitly requires capability discovery and connection checks before any operation. If the integration is disconnected, the skill falls back to precise manual instructions.
+
+A GitHub Actions workflow runs the repository structure audit on pushes and pull requests. This CI check does not compile Luau or certify game behaviour.
+
 ## Roadmap
 
 See [GitHub Issues](https://github.com/natsuki55878/rodev-architect/issues) for planned work. Initial priorities:
