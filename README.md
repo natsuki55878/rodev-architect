@@ -113,6 +113,18 @@ python -m unittest discover -s tests -v
 python scripts/project-audit.py
 ```
 
+## Gameplay system generator (v0.5)
+
+Generate a focused server-side mechanic for an existing or newly scaffolded game:
+
+```bash
+python scripts/generate_system.py --system obby-checkpoints --name "Sky Tower"
+```
+
+Supported systems: `obby-checkpoints`, `tycoon-purchase`, `simulator-reward`, and `driving-spawn`. Preview first with `--dry-run`. Each generated folder contains a Script for ServerScriptService and a README with required Workspace/ServerStorage setup. The generator refuses to overwrite an existing folder.
+
+These are starter systems, not complete games. They do not create live Studio instances, client UI, persistent saves, vehicle physics, or a production anti-cheat layer. Review and test the generated code in a separate place. See [the system generator guide](references/system-generator.md).
+
 ## Development quality principles
 
 RoDev Architect follows a few non-negotiable rules:
