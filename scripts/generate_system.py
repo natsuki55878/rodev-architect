@@ -285,6 +285,7 @@ if not prompt then
     prompt.Parent = station
 end
 
+assert(prompt, "Failed to create ProximityPrompt")
 prompt.Triggered:Connect(function(player)
     local now = os.clock()
     if lastClaim[player] and now - lastClaim[player] < COOLDOWN then return end
