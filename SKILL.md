@@ -220,3 +220,8 @@ When there is no connected desktop integration:
 - Tell the user where to open Output and how to run a Play test.
 - For multi-step beginner tasks, give one manageable step at a time.
 - Do not describe manual instructions as actions already performed in Studio.
+
+
+## Gameplay system generator
+
+When the user wants a reusable first-pass gameplay mechanic, read `references/system-generator.md` and use `scripts/generate_system.py`. Supported systems are `obby-checkpoints`, `tycoon-purchase`, `simulator-reward`, and `driving-spawn`. Preview with `--dry-run`; the generator refuses to overwrite an existing output folder. It writes a server Script and setup README only. It does not edit a live DataModel, add UI, persist data, or create a complete game. Inspect the target place and adapt all object paths and game rules before use.
