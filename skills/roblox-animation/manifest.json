@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "name": "roblox-animation",
+  "display_name": "Roblox Animation and Cutscenes",
+  "version": "0.1.0",
+  "description": "Design character animation, keyframes, camera choreography, and cutscenes.",
+  "domains": [
+    "roblox",
+    "animation",
+    "cutscenes",
+    "camera"
+  ],
+  "triggers": [
+    "animate character",
+    "make a cutscene",
+    "animation sequence",
+    "camera choreography"
+  ],
+  "capabilities": [
+    "inspect",
+    "plan",
+    "author",
+    "review",
+    "verify"
+  ],
+  "requires": [],
+  "optional_tools": [
+    "roblox-studio-mcp",
+    "rustudio-mcp",
+    "blender"
+  ],
+  "permissions": [
+    "project.read",
+    "studio.read",
+    "project.write",
+    "studio.write"
+  ],
+  "compatibility": {
+    "agents": [
+      "codex",
+      "claude-code",
+      "generic"
+    ],
+    "rodev_min": "0.6.0"
+  },
+  "license": "MIT"
+}

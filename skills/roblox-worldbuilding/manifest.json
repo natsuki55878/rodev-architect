@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "name": "roblox-worldbuilding",
+  "display_name": "Roblox Worldbuilding",
+  "version": "0.1.0",
+  "description": "Plan and validate maps, props, models, terrain, and textures.",
+  "domains": [
+    "roblox",
+    "maps",
+    "models",
+    "terrain",
+    "textures"
+  ],
+  "triggers": [
+    "build a map",
+    "level design",
+    "3d model",
+    "terrain",
+    "texture"
+  ],
+  "capabilities": [
+    "inspect",
+    "plan",
+    "author",
+    "review",
+    "verify"
+  ],
+  "requires": [],
+  "optional_tools": [
+    "roblox-studio-mcp",
+    "rustudio-mcp",
+    "blender"
+  ],
+  "permissions": [
+    "project.read",
+    "studio.read",
+    "project.write",
+    "studio.write"
+  ],
+  "compatibility": {
+    "agents": [
+      "codex",
+      "claude-code",
+      "generic"
+    ],
+    "rodev_min": "0.6.0"
+  },
+  "license": "MIT"
+}

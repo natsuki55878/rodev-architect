@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "name": "roblox-data-and-tooling",
+  "display_name": "Roblox Data and Tooling",
+  "version": "0.1.0",
+  "description": "Plan persistence and use Rojo, Selene, Fusion, and ProfileStore with version-aware checks.",
+  "domains": [
+    "roblox",
+    "datastores",
+    "profilestore",
+    "rojo",
+    "selene",
+    "fusion"
+  ],
+  "triggers": [
+    "save player data",
+    "datastore",
+    "profilestore",
+    "rojo",
+    "selene",
+    "fusion ui"
+  ],
+  "capabilities": [
+    "inspect",
+    "plan",
+    "author",
+    "lint",
+    "review",
+    "verify"
+  ],
+  "requires": [],
+  "optional_tools": [
+    "rojo",
+    "selene"
+  ],
+  "permissions": [
+    "project.read",
+    "project.write",
+    "studio.write"
+  ],
+  "compatibility": {
+    "agents": [
+      "codex",
+      "claude-code",
+      "generic"
+    ],
+    "rodev_min": "0.6.0"
+  },
+  "license": "MIT"
+}

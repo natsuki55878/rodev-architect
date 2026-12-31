@@ -2,6 +2,8 @@
 -- Location: ServerScriptService/InventoryService.lua
 -- This in-memory example is server-only. Persistence and remotes are intentionally separate.
 
+local Players = game:GetService("Players")
+
 local InventoryService = {}
 
 local MAX_UNIQUE_ITEMS = 24

@@ -11,9 +11,13 @@ permissions:
   contents: read
 
 jobs:
-  repository-audit:
-    name: Validate skill structure
-    runs-on: ubuntu-latest
+  python-tests:
+    name: Python ${{ matrix.python-version }} tests
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.11"]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -21,10 +25,47 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python-version }}
 
       - name: Run Python generator tests
         run: python -m unittest discover -s tests -v
 
       - name: Run repository audit
         run: python scripts/project-audit.py
+
+  luau-analysis:
+    name: Luau analysis with Roblox definitions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install pinned luau-lsp
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://github.com/JohnnyMorganz/luau-lsp/releases/download/1.71.0/luau-lsp-linux-x86_64.zip -o /tmp/luau-lsp.zip
+          mkdir -p .tools
+          unzip -q /tmp/luau-lsp.zip -d .tools
+          chmod +x .tools/luau-lsp
+          .tools/luau-lsp --version
+
+      - name: Download Roblox type definitions
+        run: curl -fsSL https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/2b12226557aa0d61fecf9a15a1975e4a28739e5/scripts/globalTypes.None.d.luau -o /tmp/globalTypes.d.luau
+
+      - name: Generate all gameplay system examples
+        run: |
+          set -euo pipefail
+          for system in obby-checkpoints tycoon-purchase simulator-reward driving-spawn; do
+            python scripts/generate_system.py --system "$system" --name "CI $system" --output /tmp/rodev-generated
+          done
+
+      - name: Analyze Luau examples and generated systems
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t generated_files < <(find /tmp/rodev-generated -type f -name '*.lua' -print)
+          .tools/luau-lsp analyze --definitions:@roblox=/tmp/globalTypes.d.luau \
+            examples/coin-pickup/CoinPickup.server.lua \
+            examples/inventory/InventoryService.lua \
+            "${generated_files[@]}"

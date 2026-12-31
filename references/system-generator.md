@@ -7,7 +7,7 @@ RoDev Architect v0.5 adds `scripts/generate_system.py`, which creates a small, e
 | System | Generated behaviour | Required setup |
 | --- | --- | --- |
 | `obby-checkpoints` | Ordered checkpoint progression and respawn at the current stage | Numbered BaseParts under `Workspace/Checkpoints` |
-| `tycoon-purchase` | Server-validated one-time purchase and per-player clone | Purchase pads, matching ServerStorage templates, and an existing Coins value |
+| `tycoon-purchase` | Server-validated one-time purchase, per-player plot assignment, and plot-relative item placement | Purchase pads, `Workspace/TycoonPlots` anchor parts, matching ServerStorage templates, and an existing Coins value |
 | `simulator-reward` | Prompt-based activity reward with a server cooldown | ActivityStation part and existing Coins value |
 | `driving-spawn` | Spawn/remove one player-owned vehicle model | StarterCar model in ServerStorage/Vehicles and VehicleSpawn part |
 
@@ -26,6 +26,10 @@ python scripts/generate_system.py --system driving-spawn --name "Drift Garage"
 ```
 
 Other system keys are `obby-checkpoints`, `tycoon-purchase`, and `simulator-reward`. Output defaults to `generated-systems/`. Existing destination folders are never overwritten.
+
+## Roblox Studio verification
+
+Use [`docs/studio-test-checklist.md`](../docs/studio-test-checklist.md) to record manual tests for tycoon placement, coins, vehicle spawning, and obby checkpoints. The checklist intentionally leaves actual results blank until a person runs each test in Roblox Studio.
 
 ## Safety and adaptation
 

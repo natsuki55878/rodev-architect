@@ -26,6 +26,13 @@ RoDev Architect provides a repeatable workflow for those decisions.
 - **Testing:** prepare and run practical checks, then report what was and was not verified.
 - **Beginner teaching:** explain Roblox development step by step without overwhelming the learner.
 
+
+## Specialist skill library
+
+Focused packages cover VFX/SFX, worldbuilding, animation/cutscenes, animation review, and data/tooling. Each package contains a `SKILL.md` and `manifest.json`. See [the skill package specification](references/skill-authoring.md) and [the upstream integration catalog](references/integration-catalog.md).
+
+**Permission limitation:** manifest `permissions` values are descriptive metadata only. This repository does not currently include a runtime permission-enforcement engine. They do not technically prevent an agent or tool from reading, writing, executing commands, or accessing the network. Agents must still follow their host platform's permission controls and request approval for consequential actions. Do not treat a manifest entry as an enforced security boundary.
+
 ## Supported environments
 
 | Environment | Workflow |
@@ -63,21 +70,35 @@ The repository root itself is the skill folder, so copy this repository's conten
 .
 ├── SKILL.md
 ├── README.md
-├── LICENSE
-├── CONTRIBUTING.md
-├── CODE_OF_CONDUCT.md
-├── SECURITY.md
+├── LICENSE / CONTRIBUTING.md / CODE_OF_CONDUCT.md / SECURITY.md
 ├── CHANGELOG.md
 ├── agents/
 │   └── openai.yaml
 ├── references/
-│   ├── luau-patterns.md
-│   ├── roblox-services.md
-│   ├── remote-events.md
-│   ├── ui-development.md
-│   └── performance.md
-└── scripts/
-    └── project-audit.py
+│   ├── luau-patterns.md / luau-quality-checks.md
+│   ├── performance.md / remote-events.md / roblox-services.md
+│   ├── rustudio-integration.md / studio-workflows.md / ui-development.md
+│   ├── game-foundations.md / system-generator.md / system-recipes.md
+│   └── skill-authoring.md / integration-catalog.md
+├── examples/
+│   ├── coin-pickup/ / inventory/
+│   ├── game-foundations/ / system-generator/
+│   └── README.md
+├── scripts/
+│   ├── scaffold_game.py
+│   ├── generate_system.py
+│   └── project-audit.py
+├── tests/
+│   ├── test_scaffold_game.py
+│   └── test_generate_system.py
+├── skills/
+│   ├── roblox-vfx-sfx/
+│   ├── roblox-worldbuilding/
+│   ├── roblox-animation/
+│   ├── roblox-animation-review/
+│   └── roblox-data-and-tooling/
+└── .github/workflows/
+    └── skill-audit.yml
 ```
 
 ## Reusable systems and code-review references
@@ -123,7 +144,7 @@ python scripts/generate_system.py --system obby-checkpoints --name "Sky Tower"
 
 Supported systems: `obby-checkpoints`, `tycoon-purchase`, `simulator-reward`, and `driving-spawn`. Preview first with `--dry-run`. Each generated folder contains a Script for ServerScriptService and a README with required Workspace/ServerStorage setup. The generator refuses to overwrite an existing folder.
 
-These are starter systems, not complete games. They do not create live Studio instances, client UI, persistent saves, vehicle physics, or a production anti-cheat layer. Review and test the generated code in a separate place. See [the system generator guide](references/system-generator.md).
+These are starter systems, not complete games. They do not create live Studio instances, client UI, persistent saves, vehicle physics, or a production anti-cheat layer. Review and test the generated code in a separate place. See [the system generator guide](references/system-generator.md) and the [manual Roblox Studio test checklist](docs/studio-test-checklist.md).
 
 ## Development quality principles
 
@@ -155,7 +176,7 @@ The skill now includes a live-integration workflow and environment-specific refe
 
 The Rustudio guide maps common inspection, source editing, property, Output, and Play-mode capabilities. It explicitly requires capability discovery and connection checks before any operation. If the integration is disconnected, the skill falls back to precise manual instructions.
 
-A GitHub Actions workflow runs the repository structure audit on pushes and pull requests. This CI check does not compile Luau or certify game behaviour.
+GitHub Actions runs the Python tests on Python 3.9 and 3.11, validates repository structure, and runs `luau-lsp analyze` against the Luau examples and generated gameplay systems using Roblox type definitions. Static analysis catches code-level issues, but it does not execute Roblox Studio or certify gameplay behaviour.
 
 ## Roadmap
 
@@ -183,3 +204,8 @@ Released under the [MIT License](LICENSE).
 RoDev Architect is an independent community project. It is not affiliated with, endorsed by, or an official product of OpenAI or Roblox. Roblox, Roblox Studio, Codex, and related names belong to their respective owners.
 
 **Current status:** early development. Use it as an assistant workflow guide, and verify all generated code in your own project.
+
+
+## Upstream projects informing RoDev
+
+RoDev's specialist workflows are informed by the Roblox Studio Agent Plugin, Rojo, Selene, Fusion, ProfileStore, EasyVFX, and the linked community skill projects. The catalog links each upstream project and describes the intended integration. Review upstream documentation and licences before using or redistributing any of their material.
