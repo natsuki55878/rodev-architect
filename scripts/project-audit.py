@@ -21,6 +21,11 @@ REQUIRED = [
     "references/performance.md",
     "references/rustudio-integration.md",
     "references/studio-workflows.md",
+    "references/system-recipes.md",
+    "references/luau-quality-checks.md",
+    "examples/README.md",
+    "examples/coin-pickup/CoinPickup.server.lua",
+    "examples/inventory/InventoryService.lua",
     ".github/workflows/skill-audit.yml",
 ]
 

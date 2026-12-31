@@ -80,6 +80,16 @@ The repository root itself is the skill folder, so copy this repository's conten
     └── project-audit.py
 ```
 
+## Reusable systems and code-review references
+
+The v0.3 toolkit adds:
+- [System recipes](references/system-recipes.md) for coin pickups, inventories, quests, and combat.
+- [Luau quality checklist](references/luau-quality-checks.md) for correctness, security, style, persistence, UI, and performance reviews.
+- [Coin pickup example](examples/coin-pickup/CoinPickup.server.lua), a small server-authoritative prototype.
+- [Inventory service example](examples/inventory/InventoryService.lua), a server-only in-memory ModuleScript.
+
+Read [example setup notes](examples/README.md) before copying code. Examples are starting points, not production-ready frameworks. The inventory example has no persistence or client remotes, and the coin example expects a pre-existing `leaderstats/Coins` value.
+
 ## Development quality principles
 
 RoDev Architect follows a few non-negotiable rules:
@@ -102,7 +112,7 @@ python scripts/project-audit.py
 
 This checks repository structure and basic skill metadata. It does **not** compile Luau or run a Roblox experience.
 
-## Live Studio intelligence (v0.2 development)
+## Live Studio intelligence (v0.2)
 
 The skill now includes a live-integration workflow and environment-specific references:
 - [Rustudio MCP integration guide](references/rustudio-integration.md)
