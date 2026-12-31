@@ -136,7 +136,11 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="List files without writing them.")
     args = parser.parse_args()
 
-    target = args.output.expanduser() / re.sub(r"[^a-z0-9]+", "-", args.name.lower()).strip("-")
+    slug = re.sub(r"[^a-z0-9]+", "-", args.name.lower()).strip("-")
+    if not slug:
+        print("Project name must produce a non-empty folder name.", file=sys.stderr)
+        return 2
+    target = args.output.expanduser() / slug
     files = build_files(args.name, args.genre)
 
     if args.dry_run:
