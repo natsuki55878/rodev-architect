@@ -16,7 +16,7 @@ class GenerateSystemTests(unittest.TestCase):
 
     def test_dry_run_does_not_write(self):
         with tempfile.TemporaryDirectory() as directory:
-            target = Path(directory) / "generated-systems" / "test-project"
+            target = Path(directory) / "test-project"
             result = main(["--system", "obby-checkpoints", "--name", "Test Project",
                            "--output", directory, "--dry-run"])
             self.assertEqual(result, 0)
