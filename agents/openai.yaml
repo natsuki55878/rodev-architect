@@ -1,0 +1,4 @@
+interface:
+  display_name: "RoDev Architect"
+  short_description: "Build, debug, and test Roblox games with Luau"
+  default_prompt: "Inspect my Roblox project, explain the smallest safe implementation plan, then build and verify the requested feature."
