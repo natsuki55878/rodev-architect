@@ -4,12 +4,46 @@
   "display_name": "Roblox VFX and SFX",
   "version": "0.1.0",
   "description": "Plan, author, inspect, and verify Roblox visual and sound effects.",
-  "domains": ["roblox", "vfx", "sfx", "particles", "audio"],
-  "triggers": ["visual effects", "particles", "sound effects", "ambience", "trails", "beams"],
-  "capabilities": ["inspect", "plan", "author", "review", "verify"],
+  "domains": [
+    "roblox",
+    "vfx",
+    "sfx",
+    "particles",
+    "audio"
+  ],
+  "triggers": [
+    "visual effects",
+    "particles",
+    "sound effects",
+    "ambience",
+    "trails",
+    "beams"
+  ],
+  "capabilities": [
+    "inspect",
+    "plan",
+    "author",
+    "review",
+    "verify"
+  ],
   "requires": [],
-  "optional_tools": ["roblox-studio-mcp", "rustudio-mcp"],
-  "permissions": ["project.read", "studio.read"],
-  "compatibility": {"agents": ["codex", "claude-code", "generic"], "rodev_min": "0.6.0"},
+  "optional_tools": [
+    "roblox-studio-mcp",
+    "rustudio-mcp"
+  ],
+  "permissions": [
+    "project.read",
+    "studio.read",
+    "project.write",
+    "studio.write"
+  ],
+  "compatibility": {
+    "agents": [
+      "codex",
+      "claude-code",
+      "generic"
+    ],
+    "rodev_min": "0.6.0"
+  },
   "license": "MIT"
 }
