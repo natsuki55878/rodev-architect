@@ -31,6 +31,13 @@ class GenerateSystemTests(unittest.TestCase):
             self.assertTrue((target / "README.md").is_file())
             self.assertTrue((target / "ServerScriptService/GeneratedSystem.server.lua").is_file())
 
+    def test_rejects_name_that_produces_empty_slug(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result = main(["--system", "obby-checkpoints", "--name", "___",
+                           "--output", directory])
+            self.assertEqual(result, 2)
+            self.assertEqual(list(Path(directory).iterdir()), [])
+
     def test_refuses_overwrite(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "protected"
