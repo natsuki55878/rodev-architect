@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Live Studio intelligence workflow with connection, inspection, scoped-edit, synchronization, and verification guidance.
+- Rustudio MCP capability map and disconnected-session fallback.
+- Roblox Studio desktop workflow reference.
+- GitHub Actions workflow for repository structure checks.
+
 All notable changes to RoDev Architect are documented here.
 
 ## [0.1.0] - 2026-12-31
