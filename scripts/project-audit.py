@@ -41,7 +41,7 @@ if skill.exists():
     content = skill.read_text(encoding="utf-8")
     if not content.startswith("---\n"):
         errors.append("SKILL.md must begin with YAML frontmatter.")
-    if not re.search(r"(?m)^name:\\s*rodev-architect\\s*$", content):
+    if not re.search(r"(?m)^name:\s*rodev-architect\s*$", content):
         errors.append("SKILL.md frontmatter is missing name: rodev-architect.")
     if len(content) < 1500:
         errors.append("SKILL.md is unexpectedly short.")
