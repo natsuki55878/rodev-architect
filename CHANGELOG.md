@@ -9,6 +9,10 @@
 - Rustudio MCP capability map and disconnected-session fallback.
 - Roblox Studio desktop workflow reference.
 - GitHub Actions workflow for repository structure checks.
+- Specialist skill packages for VFX/SFX, worldbuilding, animation/cutscenes, animation review, and data/tooling.
+- Skill package specification, upstream integration catalog, and specialist routing guidance.
+- Skill manifest validation in the repository audit.
+- No third-party source code, models, effects, or assets were copied into the specialist packages.
 
 All notable changes to RoDev Architect are documented here.
 
@@ -21,12 +25,3 @@ All notable changes to RoDev Architect are documented here.
 - References for Luau, Roblox services, RemoteEvent security, UI, and performance.
 - Repository structure audit script.
 
-
-## Unreleased: specialist skill expansion
-
-- Added modular RoDev skill packages for VFX/SFX, worldbuilding, animation/cutscenes, animation review, and data/tooling workflows.
-- Added a skill package specification with manifest metadata, routing guidance, dependency rules, and permission vocabulary.
-- Added an upstream integration catalog covering Roblox Studio Agent, Rojo, Selene, Fusion, ProfileStore, EasyVFX, and community skill references.
-- Expanded the root skill instructions to route specialist tasks through focused packages and preserve permission and verification boundaries.
-- Extended the repository audit to validate specialist skill manifests.
-- No third-party source code, models, effects, or assets were copied into this change.
