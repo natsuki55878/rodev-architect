@@ -90,6 +90,29 @@ The v0.3 toolkit adds:
 
 Read [example setup notes](examples/README.md) before copying code. Examples are starting points, not production-ready frameworks. The inventory example has no persistence or client remotes, and the coin example expects a pre-existing `leaderstats/Coins` value.
 
+## Game foundation generator (v0.4)
+
+Generate a starter folder for an obby, tycoon, simulator, or driving game:
+
+```bash
+python scripts/scaffold_game.py --genre driving --name "Drift Lab"
+```
+
+Preview without writing:
+
+```bash
+python scripts/scaffold_game.py --genre tycoon --name "Mini Tycoon" --dry-run
+```
+
+The generator creates a small server/client folder layout and a project README. It refuses to overwrite an existing destination. It does not build a map, vehicle physics, UI, DataStores, remotes, or a finished playable game. See [the game foundations guide](references/game-foundations.md) for exact setup and limitations.
+
+Run the automated checks:
+
+```bash
+python -m unittest discover -s tests -v
+python scripts/project-audit.py
+```
+
 ## Development quality principles
 
 RoDev Architect follows a few non-negotiable rules:
