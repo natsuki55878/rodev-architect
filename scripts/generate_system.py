@@ -178,10 +178,17 @@ local function tryPurchase(player: Player, pad: BasePart)
     end
 
     local itemIndex = #playerFolder:GetChildren()
-    local spacing = 12
+    local _, boundsSize = clone:GetBoundingBox()
+    local footprint = math.max(boundsSize.X, boundsSize.Z)
     local edgePadding = 4
-    local columns = math.max(1, math.floor((plot.Size.X - edgePadding * 2) / spacing) + 1)
-    local rows = math.max(1, math.floor((plot.Size.Z - edgePadding * 2) / spacing) + 1)
+    local spacing = math.max(12, footprint + edgePadding)
+    local columns = math.floor((plot.Size.X - edgePadding * 2 - footprint) / spacing) + 1
+    local rows = math.floor((plot.Size.Z - edgePadding * 2 - footprint) / spacing) + 1
+    if columns < 1 or rows < 1 then
+        warn(("Tycoon item %s is too large for plot %s"):format(itemId, plot.Name))
+        clone:Destroy()
+        return
+    end
     if itemIndex >= columns * rows then
         warn(("Tycoon plot %s is full; cannot place another item for %s"):format(plot.Name, player.Name))
         clone:Destroy()
@@ -189,8 +196,8 @@ local function tryPurchase(player: Player, pad: BasePart)
     end
     local column = itemIndex % columns
     local row = math.floor(itemIndex / columns)
-    local localX = -plot.Size.X / 2 + edgePadding + column * spacing
-    local localZ = -plot.Size.Z / 2 + edgePadding + row * spacing
+    local localX = -plot.Size.X / 2 + edgePadding + footprint / 2 + column * spacing
+    local localZ = -plot.Size.Z / 2 + edgePadding + footprint / 2 + row * spacing
     local placement = plot.CFrame * CFrame.new(localX, plot.Size.Y / 2 + 3, localZ)
     clone.Parent = playerFolder
     if clone:IsA("Model") then
@@ -327,7 +334,8 @@ prompt.Triggered:Connect(function(player)
     local clearCFrame: CFrame? = nil
     for _, offset in offsets do
         local candidate = spawnPart.CFrame * CFrame.new(offset.X, 4, offset.Z)
-        local candidateBounds = candidate * boundsCFrame.Rotation
+        local boundsOffset = vehicle:GetPivot():ToObjectSpace(boundsCFrame)
+        local candidateBounds = candidate * boundsOffset
         if #workspace:GetPartBoundsInBox(candidateBounds, boundsSize, overlapParams) == 0 then
             clearCFrame = candidate
             break
