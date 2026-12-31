@@ -170,6 +170,16 @@ local function tryPurchase(player: Player, pad: BasePart)
     end
 
     local clone = template:Clone()
+    local boundsSize: Vector3
+    if clone:IsA("Model") then
+        local _, modelSize = clone:GetBoundingBox()
+        boundsSize = modelSize
+    elseif clone:IsA("BasePart") then
+        boundsSize = clone.Size
+    else
+        clone:Destroy()
+        return
+    end
     local playerFolder = ownedFolder:FindFirstChild(tostring(player.UserId))
     if not playerFolder then
         playerFolder = Instance.new("Folder")
@@ -178,7 +188,6 @@ local function tryPurchase(player: Player, pad: BasePart)
     end
 
     local itemIndex = #playerFolder:GetChildren()
-    local _, boundsSize = clone:GetBoundingBox()
     local footprint = math.max(boundsSize.X, boundsSize.Z)
     local edgePadding = 4
     local spacing = math.max(12, footprint + edgePadding)
@@ -324,7 +333,7 @@ prompt.Triggered:Connect(function(player)
         return
     end
 
-    local vehicle = template:Clone()
+    local vehicle = template:Clone() :: Model
     vehicle:SetAttribute("OwnerUserId", player.UserId)
     local boundsCFrame, boundsSize = vehicle:GetBoundingBox()
     local offsets = {Vector3.new(0, 0, -8), Vector3.new(12, 0, -8), Vector3.new(-12, 0, -8), Vector3.new(24, 0, -8), Vector3.new(-24, 0, -8), Vector3.new(0, 0, -20)}
