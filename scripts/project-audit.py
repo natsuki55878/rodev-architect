@@ -26,6 +26,10 @@ REQUIRED = [
     "examples/README.md",
     "examples/coin-pickup/CoinPickup.server.lua",
     "examples/inventory/InventoryService.lua",
+    "references/game-foundations.md",
+    "examples/game-foundations/README.md",
+    "scripts/scaffold_game.py",
+    "tests/test_scaffold_game.py",
     ".github/workflows/skill-audit.yml",
 ]
 
