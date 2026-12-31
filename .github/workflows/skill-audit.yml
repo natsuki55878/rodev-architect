@@ -11,9 +11,13 @@ permissions:
   contents: read
 
 jobs:
-  repository-audit:
-    name: Validate skill structure
+  python-tests:
+    name: Python ${{ matrix.python-version }} tests
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.11"]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -21,10 +25,36 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python-version }}
 
       - name: Run Python generator tests
         run: python -m unittest discover -s tests -v
 
       - name: Run repository audit
         run: python scripts/project-audit.py
+
+  luau-analysis:
+    name: Luau analysis with Roblox definitions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install pinned luau-lsp
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://github.com/JohnnyMorganz/luau-lsp/releases/download/1.71.0/luau-lsp-linux-x86_64.zip -o /tmp/luau-lsp.zip
+          mkdir -p .tools
+          unzip -q /tmp/luau-lsp.zip -d .tools
+          chmod +x .tools/luau-lsp
+          .tools/luau-lsp --version
+
+      - name: Download Roblox type definitions
+        run: curl -fsSL https://luau-lsp.pages.dev/type-definitions/globalTypes.None.d.luau -o /tmp/globalTypes.d.luau
+
+      - name: Analyze Luau examples
+        run: |
+          .tools/luau-lsp analyze --definitions:@roblox=/tmp/globalTypes.d.luau \
+            examples/coin-pickup/CoinPickup.server.lua \
+            examples/inventory/InventoryService.lua
