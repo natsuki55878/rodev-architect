@@ -36,7 +36,7 @@ GENRES = {
 
 
 def safe_name(value: str) -> str:
-    cleaned = re.sub(r"[^A-Za-z0-9 _-]", "", value).strip()
+    cleaned = re.sub(r"[^\w -]", "", value, flags=re.UNICODE).strip()
     cleaned = re.sub(r"\s+", " ", cleaned)
     if not cleaned:
         raise argparse.ArgumentTypeError("Project name must contain letters or numbers.")
@@ -136,7 +136,7 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="List files without writing them.")
     args = parser.parse_args()
 
-    slug = re.sub(r"[^a-z0-9]+", "-", args.name.lower()).strip("-")
+    slug = re.sub(r"[^\w]+", "-", args.name.lower(), flags=re.UNICODE).strip("-_")
     if not slug:
         print("Project name must produce a non-empty folder name.", file=sys.stderr)
         return 2
