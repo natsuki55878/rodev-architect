@@ -1,0 +1,325 @@
+#!/usr/bin/env python3
+"""Generate one editable, server-authoritative Roblox gameplay system."""
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+SYSTEMS = {
+    "obby-checkpoints": {
+        "title": "Obby checkpoint progression",
+        "setup": """1. Create a folder named Checkpoints in Workspace.
+2. Put checkpoint BaseParts inside it and name them with positive stage numbers (1, 2, 3...).
+3. Set each checkpoint part's CanTouch property to true.
+4. Add this generated Script to ServerScriptService.
+5. Test by touching checkpoints in order, then resetting your character.""",
+        "code": '''--!strict
+-- Script: ServerScriptService/GeneratedSystem.server.lua
+-- Setup: Workspace/Checkpoints contains BaseParts named 1, 2, 3, ...
+local Players = game:GetService("Players")
+local checkpoints = workspace:WaitForChild("Checkpoints")
+local touchDebounce: {[Player]: number} = {}
+
+local function getCheckpoint(stage: number): BasePart?
+    local part = checkpoints:FindFirstChild(tostring(stage))
+    if part and part:IsA("BasePart") then
+        return part
+    end
+    return nil
+end
+
+local function setStage(player: Player, stage: number)
+    local stats = player:FindFirstChild("leaderstats")
+    local value = stats and stats:FindFirstChild("Stage")
+    if value and value:IsA("IntValue") then
+        value.Value = stage
+    end
+end
+
+local function getStage(player: Player): number
+    local stats = player:FindFirstChild("leaderstats")
+    local value = stats and stats:FindFirstChild("Stage")
+    if value and value:IsA("IntValue") then
+        return value.Value
+    end
+    return 0
+end
+
+local function connectCheckpoint(part: Instance)
+    if not part:IsA("BasePart") then return end
+    local stage = tonumber(part.Name)
+    if not stage or stage < 1 or stage % 1 ~= 0 then
+        warn(("Skipping checkpoint with invalid name: %s"):format(part:GetFullName()))
+        return
+    end
+
+    part.Touched:Connect(function(hit)
+        local character = hit:FindFirstAncestorOfClass("Model")
+        local player = character and Players:GetPlayerFromCharacter(character)
+        if not player or stage <= getStage(player) then return end
+        if stage > getStage(player) + 1 then return end
+
+        local now = os.clock()
+        if touchDebounce[player] and now - touchDebounce[player] < 0.5 then return end
+        touchDebounce[player] = now
+        setStage(player, stage)
+    end)
+end
+
+for _, part in checkpoints:GetChildren() do
+    connectCheckpoint(part)
+end
+checkpoints.ChildAdded:Connect(connectCheckpoint)
+
+local function setupPlayer(player: Player)
+    local leaderstats = player:FindFirstChild("leaderstats")
+    if not leaderstats then
+        leaderstats = Instance.new("Folder")
+        leaderstats.Name = "leaderstats"
+        leaderstats.Parent = player
+    end
+    local stage = leaderstats:FindFirstChild("Stage")
+    if not stage then
+        stage = Instance.new("IntValue")
+        stage.Name = "Stage"
+        stage.Value = 0
+        stage.Parent = leaderstats
+    end
+
+    player.CharacterAdded:Connect(function(character)
+        local root = character:WaitForChild("HumanoidRootPart", 10)
+        if root and root:IsA("BasePart") then
+            local checkpoint = getCheckpoint(getStage(player))
+            if checkpoint then
+                character:PivotTo(checkpoint.CFrame + Vector3.new(0, 4, 0))
+            end
+        end
+    end)
+end
+
+Players.PlayerAdded:Connect(setupPlayer)
+Players.PlayerRemoving:Connect(function(player) touchDebounce[player] = nil end)
+for _, player in Players:GetPlayers() do setupPlayer(player) end
+''',
+    },
+    "tycoon-purchase": {
+        "title": "Tycoon purchase pad",
+        "setup": """1. Create Workspace/PurchasePads and put a BasePart inside named StarterDropper.
+2. Create ServerStorage/TycoonItems and put the model to unlock inside named StarterDropper.
+3. Add an IntValue named Cost as a child of the purchase pad and set its Value.
+4. Create leaderstats/Coins for each player in your existing economy system.
+5. Add this generated Script to ServerScriptService. Each player gets a separate unlocked clone in Workspace/PlayerTycoons.""",
+        "code": '''--!strict
+-- Script: ServerScriptService/GeneratedSystem.server.lua
+local Players = game:GetService("Players")
+local ServerStorage = game:GetService("ServerStorage")
+local pads = workspace:WaitForChild("PurchasePads")
+local itemTemplates = ServerStorage:WaitForChild("TycoonItems")
+local ownedFolder = workspace:FindFirstChild("PlayerTycoons") or Instance.new("Folder")
+ownedFolder.Name = "PlayerTycoons"
+ownedFolder.Parent = workspace
+
+local purchased: {[Player]: {[string]: boolean}} = {}
+
+local function tryPurchase(player: Player, pad: BasePart)
+    local itemId = pad.Name
+    local costValue = pad:FindFirstChild("Cost")
+    local stats = player:FindFirstChild("leaderstats")
+    local coins = stats and stats:FindFirstChild("Coins")
+    local template = itemTemplates:FindFirstChild(itemId)
+    if not costValue or not costValue:IsA("IntValue") or costValue.Value < 0 then return end
+    if not coins or not coins:IsA("IntValue") or not template then return end
+    if purchased[player] and purchased[player][itemId] then return end
+    if coins.Value < costValue.Value then return end
+
+    local clone = template:Clone()
+    local playerFolder = ownedFolder:FindFirstChild(tostring(player.UserId))
+    if not playerFolder then
+        playerFolder = Instance.new("Folder")
+        playerFolder.Name = tostring(player.UserId)
+        playerFolder.Parent = ownedFolder
+    end
+    clone.Parent = playerFolder
+    coins.Value -= costValue.Value
+    purchased[player] = purchased[player] or {}
+    purchased[player][itemId] = true
+    pad:SetAttribute("LastBuyerUserId", player.UserId)
+end
+
+local function connectPad(instance: Instance)
+    if not instance:IsA("BasePart") then return end
+    local prompt = instance:FindFirstChildOfClass("ProximityPrompt")
+    if not prompt then
+        prompt = Instance.new("ProximityPrompt")
+        prompt.ActionText = "Purchase"
+        prompt.ObjectText = instance.Name
+        prompt.HoldDuration = 0.4
+        prompt.Parent = instance
+    end
+    prompt.Triggered:Connect(function(player)
+        tryPurchase(player, instance)
+    end)
+end
+
+for _, pad in pads:GetChildren() do connectPad(pad) end
+pads.ChildAdded:Connect(connectPad)
+Players.PlayerRemoving:Connect(function(player) purchased[player] = nil end)
+''',
+    },
+    "simulator-reward": {
+        "title": "Simulator activity reward",
+        "setup": """1. Create a Part in Workspace named ActivityStation.
+2. Add a ProximityPrompt under the part (or let the script create one).
+3. Create leaderstats/Coins for each player in your existing economy system.
+4. Add this generated Script to ServerScriptService.
+5. Adjust REWARD and COOLDOWN near the top. The server grants rewards and enforces the cooldown.""",
+        "code": '''--!strict
+-- Script: ServerScriptService/GeneratedSystem.server.lua
+local Players = game:GetService("Players")
+local station = workspace:WaitForChild("ActivityStation")
+local REWARD = 5
+local COOLDOWN = 3
+local lastClaim: {[Player]: number} = {}
+
+assert(station:IsA("BasePart"), "ActivityStation must be a BasePart")
+local prompt = station:FindFirstChildOfClass("ProximityPrompt")
+if not prompt then
+    prompt = Instance.new("ProximityPrompt")
+    prompt.ActionText = "Train"
+    prompt.ObjectText = "Activity"
+    prompt.HoldDuration = 0.5
+    prompt.Parent = station
+end
+
+prompt.Triggered:Connect(function(player)
+    local now = os.clock()
+    if lastClaim[player] and now - lastClaim[player] < COOLDOWN then return end
+    local stats = player:FindFirstChild("leaderstats")
+    local coins = stats and stats:FindFirstChild("Coins")
+    if not coins or not coins:IsA("IntValue") then return end
+    lastClaim[player] = now
+    coins.Value += REWARD
+end)
+
+Players.PlayerRemoving:Connect(function(player) lastClaim[player] = nil end)
+''',
+    },
+    "driving-spawn": {
+        "title": "Driving vehicle spawn lifecycle",
+        "setup": """1. Put a complete vehicle Model in ServerStorage/Vehicles named StarterCar.
+2. Ensure the model has a sensible PrimaryPart set and is assembled correctly.
+3. Create a BasePart in Workspace named VehicleSpawn.
+4. Add this generated Script to ServerScriptService.
+5. Players can use the prompt to spawn one owned vehicle; using it again removes their current vehicle. This does not implement vehicle physics or driving controls.""",
+        "code": '''--!strict
+-- Script: ServerScriptService/GeneratedSystem.server.lua
+local Players = game:GetService("Players")
+local ServerStorage = game:GetService("ServerStorage")
+local template = ServerStorage:WaitForChild("Vehicles"):WaitForChild("StarterCar")
+local spawnPart = workspace:WaitForChild("VehicleSpawn")
+local activeVehicles: {[Player]: Model} = {}
+
+assert(template:IsA("Model"), "StarterCar must be a Model")
+assert(spawnPart:IsA("BasePart"), "VehicleSpawn must be a BasePart")
+
+local prompt = spawnPart:FindFirstChildOfClass("ProximityPrompt")
+if not prompt then
+    prompt = Instance.new("ProximityPrompt")
+    prompt.ActionText = "Spawn / Remove"
+    prompt.ObjectText = "Vehicle"
+    prompt.HoldDuration = 0.5
+    prompt.Parent = spawnPart
+end
+
+local function removeVehicle(player: Player)
+    local vehicle = activeVehicles[player]
+    activeVehicles[player] = nil
+    if vehicle then vehicle:Destroy() end
+end
+
+prompt.Triggered:Connect(function(player)
+    if activeVehicles[player] then
+        removeVehicle(player)
+        return
+    end
+
+    local vehicle = template:Clone()
+    vehicle:SetAttribute("OwnerUserId", player.UserId)
+    vehicle.Parent = workspace
+    vehicle:PivotTo(spawnPart.CFrame * CFrame.new(0, 4, -8))
+    activeVehicles[player] = vehicle
+end)
+
+Players.PlayerRemoving:Connect(removeVehicle)
+''',
+    },
+}
+
+
+def safe_name(value: str) -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9 _-]", "", value).strip()
+    cleaned = re.sub(r"\s+", " ", cleaned)
+    if not cleaned:
+        raise argparse.ArgumentTypeError("System name must contain letters or numbers.")
+    return cleaned[:48]
+
+
+def build_files(system: str, name: str) -> dict[str, str]:
+    info = SYSTEMS[system]
+    readme = f"""# {name}
+
+Generated system: {info['title']}
+
+## Setup
+
+{info['setup']}
+
+## Important limits
+
+This is an editable starter implementation, not a production-ready framework. Review every path and rule against your actual place. It does not save player data between sessions. Test in a separate place before using it in a published experience.
+"""
+    return {
+        "README.md": readme,
+        "ServerScriptService/GeneratedSystem.server.lua": info["code"],
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Generate one Roblox gameplay system.")
+    parser.add_argument("--system", required=True, choices=sorted(SYSTEMS))
+    parser.add_argument("--name", required=True, type=safe_name)
+    parser.add_argument("--output", type=Path, default=Path("generated-systems"))
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args(argv)
+
+    slug = re.sub(r"[^a-z0-9]+", "-", args.name.lower()).strip("-")
+    target = args.output.expanduser() / slug
+    files = build_files(args.system, args.name)
+
+    if args.dry_run:
+        print(f"Would create {target}:")
+        for path in files:
+            print(f"- {path}")
+        return 0
+    if target.exists():
+        print(f"Refusing to overwrite existing path: {target}", file=sys.stderr)
+        return 2
+
+    try:
+        for relative, content in files.items():
+            destination = target / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_text(content, encoding="utf-8")
+    except OSError as error:
+        print(f"Could not generate system: {error}", file=sys.stderr)
+        return 1
+
+    print(f"Created {target}")
+    print("Review the README and adapt the generated Script before testing in Studio.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
