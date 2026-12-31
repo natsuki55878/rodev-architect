@@ -146,6 +146,22 @@ For beginner tutorials, give only the next manageable step unless the user asks 
 
 For code, provide complete runnable snippets, not fragments with unexplained omissions. Include the script type and exact location. Never silently omit required setup.
 
+## Reference index
+
+Use the relevant reference before changing that area:
+
+- [Luau patterns](references/luau-patterns.md)
+- [Performance](references/performance.md)
+- [Remote events and networking](references/remote-events.md)
+- [Roblox services](references/roblox-services.md)
+- [Rustudio integration](references/rustudio-integration.md)
+- [Studio workflows](references/studio-workflows.md)
+- [UI development](references/ui-development.md)
+- [System recipes](references/system-recipes.md)
+- [System generator](references/system-generator.md)
+- [Game foundations](references/game-foundations.md)
+- [Luau quality checks](references/luau-quality-checks.md)
+
 ## Reusable system recipes and examples
 
 When building common gameplay systems, consult `references/system-recipes.md` for server/client boundaries and an incremental implementation plan. Use the examples as teaching references, not as unreviewed production code:
