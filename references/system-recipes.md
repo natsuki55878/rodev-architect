@@ -26,7 +26,7 @@ See [the coin pickup example](../examples/coin-pickup/CoinPickup.server.lua). It
 **Recommended ownership**
 - Server: item definitions, quantities, capacity, ownership, and all mutations.
 - Client: inventory display, selection requests, and visual feedback.
-- SharedStorage: only non-secret item display metadata that clients need.
+- ReplicatedStorage: only non-secret item display metadata that clients need.
 - ServerStorage or ServerScriptService: authoritative item definitions and inventory logic.
 
 **Build sequence**
