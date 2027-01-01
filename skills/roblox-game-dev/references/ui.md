@@ -15,8 +15,9 @@ Load for ScreenGui, responsive layouts, menus, HUDs, input, and reactive UI.
 
 ## Fusion
 
-Fusion is an optional external reactive UI library. Install it as a dependency and check the project's pinned version and official documentation before using it.
+Fusion is an optional external reactive UI library.
 
+- Install it from the [official Fusion repository](https://github.com/dphfox/Fusion) or its documented package distribution; pin the version and check the matching API documentation.
 - Do not copy Fusion's implementation into the skill or assume APIs from a different major/minor version.
 - If the project already uses Fusion, follow its existing state, scope, and cleanup conventions.
 - If it does not, compare the benefit of introducing it against native Instances and the project's current UI architecture.
