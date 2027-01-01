@@ -225,3 +225,7 @@ When there is no connected desktop integration:
 ## Gameplay system generator
 
 When the user wants a reusable first-pass gameplay mechanic, read `references/system-generator.md` and use `scripts/generate_system.py`. Supported systems are `obby-checkpoints`, `tycoon-purchase`, `simulator-reward`, and `driving-spawn`. Preview with `--dry-run`; the generator refuses to overwrite an existing output folder. It writes a server Script and setup README only. It does not edit a live DataModel, add UI, persist data, or create a complete game. Inspect the target place and adapt all object paths and game rules before use.
+
+## Unified team Roblox skill
+
+For focused Roblox game-development work, read `skills/roblox-game-dev/SKILL.md` first and follow its task router. Load only the task-specific reference(s) it names. This unified package is the team reference for scripting, data, UI, maps/models, environmental VFX/SFX, and animation; keep this root skill for broader RoDev Architect project workflows.
