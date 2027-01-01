@@ -26,6 +26,12 @@ Load for gameplay logic, services, networking, debugging, code review, and testi
 - Handle nil instances, respawns, simultaneous players, duplicate events, and player departure.
 - Avoid unnecessary `pcall`; use it around operations that can genuinely fail, such as DataStore calls or external boundaries.
 
+## External tools
+
+- [Rojo](https://github.com/rojo-rbx/rojo) and [Selene](https://github.com/Kampfkarren/selene) are optional installed tools, not source folders to vendor.
+- Install them using their official instructions or the team's approved tool manager, pin versions in the project toolchain manifest, and check the installed version before relying on a command.
+- Keep Rojo project mappings and Selene configuration in the game repository. Do not copy either tool's implementation into this skill.
+
 ## Script review gate
 
 Before running any script, inspect the complete script and its dependencies. Reject or isolate code that:
