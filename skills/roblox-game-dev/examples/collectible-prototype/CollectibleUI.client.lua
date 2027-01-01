@@ -5,7 +5,11 @@
 local Players = game:GetService("Players")
 
 local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
+local playerGui = player:WaitForChild("PlayerGui", 10)
+if not playerGui or not playerGui:IsA("PlayerGui") then
+	warn("Collectible prototype: PlayerGui was unavailable")
+	return
+end
 
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "CollectiblePrototypeHUD"
