@@ -22,7 +22,7 @@ Load for saving, player profiles, inventories, progression, migrations, or sessi
 
 ProfileStore is an optional external dependency, not code to copy into this skill.
 
-- Install it from its maintained upstream distribution and inspect the exact version/API before integration.
+- Install it from the [maintained ProfileStore repository](https://github.com/MadStudioRoblox/ProfileStore) or its official Roblox distribution; pin the version and inspect the exact API before integration.
 - It is designed around player profiles and session ownership/locking. It is not a global leaderboard or a general high-frequency shared-state database.
 - Follow the installed version's documented lifecycle: start a session, handle session-start failure, reconcile defaults where appropriate, respond to session end, and end the session when the player leaves.
 - Do not assume an older ProfileService API is interchangeable with ProfileStore.
