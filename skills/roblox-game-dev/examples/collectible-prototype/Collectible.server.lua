@@ -9,7 +9,11 @@ local function setupPlayer(player: Player)
 	local existingStats = player:FindFirstChild("leaderstats")
 	local leaderstats: Folder
 
-	if existingStats and existingStats:IsA("Folder") then
+	if existingStats then
+		if not existingStats:IsA("Folder") then
+			warn("Collectible prototype: leaderstats must be a Folder")
+			return
+		end
 		leaderstats = existingStats
 	else
 		leaderstats = Instance.new("Folder")
